@@ -280,5 +280,11 @@
   },
   "cloudError_project_create_timeout": {
     "message": "❌ Le nouveau projet met trop de temps à démarrer. Réessayez dans quelques minutes : il apparaîtra dans la liste."
+  },
+  "platformsHint": {
+    "message": "Décochez une plateforme pour y désactiver Hayai. Les options sous une plateforme ne marchent que sur elle."
+  },
+  "feature_autoNextEpisode": {
+    "message": "Lancer l'épisode suivant automatiquement"
   }
 }

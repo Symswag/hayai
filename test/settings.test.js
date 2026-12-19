@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const loadScripts = require('./load-scripts');
 
-const { Settings } = loadScripts(['src/shared/constants.js', 'src/shared/settings.js'], ['Settings']);
+const { Settings, CR } = loadScripts(['src/shared/constants.js', 'src/shared/settings.js'], ['Settings', 'CR']);
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
 test('normalizeHotkeys fills missing actions with defaults', () => {
@@ -68,4 +68,16 @@ test('normalizeDisabledPlatforms keeps known platform IDs only', () => {
 test('every platform is enabled by default', () => {
     assert.equal(Settings.isPlatformEnabled('crunchyroll'), true);
     assert.equal(Settings.isPlatformEnabled('adn'), true);
+});
+
+test('auto next episode is on by default', () => {
+    assert.equal(Settings.get('autoNextEpisode'), true);
+});
+
+test('every platform feature is a known boolean setting with a storage key', () => {
+    for (const platform of CR.PLATFORMS) {
+        for (const name of platform.features) {
+            assert.equal(typeof Settings.get(name), 'boolean', name);
+        }
+    }
 });

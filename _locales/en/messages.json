@@ -280,5 +280,11 @@
   },
   "cloudError_project_create_timeout": {
     "message": "❌ The new project is taking too long to start. Try again in a few minutes: it will appear in the list."
+  },
+  "platformsHint": {
+    "message": "Untick a platform to turn Hayai off there. Options below a platform only work on it."
+  },
+  "feature_autoNextEpisode": {
+    "message": "Play the next episode automatically"
   }
 }

@@ -171,19 +171,57 @@
         }
     }
 
-    /** Une case par plateforme, cochée si elle est activée. */
+    /** Une case par plateforme, cochée si elle est activée, suivie de ses options propres. */
     function renderPlatforms() {
-        platformsEl.replaceChildren(...CR.PLATFORMS.map((platform) => {
+        platformsEl.replaceChildren(...CR.PLATFORMS.flatMap((platform) => {
             const id = `cr-platform-${platform.id}`;
-            return el('div', { class: 'cr-hk-row' },
+            const toggle = el('input', {
+                type: 'checkbox',
+                id,
+                'data-platform': platform.id,
+                checked: Settings.isPlatformEnabled(platform.id)
+            });
+            const row = el('div', { class: 'cr-hk-row' },
                 el('label', { class: 'cr-hk-label', for: id, text: platform.name }),
-                el('input', {
-                    type: 'checkbox',
-                    id,
-                    'data-platform': platform.id,
-                    checked: Settings.isPlatformEnabled(platform.id)
-                }));
+                toggle);
+            if (!platform.features.length) return [row];
+
+            const features = el('div', { class: 'cr-platform-features' }, platform.features.map((name) => {
+                const featureId = `cr-feature-${platform.id}-${name}`;
+                return el('div', { class: 'cr-hk-row' },
+                    el('label', { class: 'cr-hk-label', for: featureId, text: I18n.t(`feature_${name}`) }),
+                    el('input', { type: 'checkbox', id: featureId, 'data-feature': name, checked: Settings.get(name) }));
+            }));
+            // Options grisées tant que la plateforme est désactivée.
+            const syncOff = () => features.classList.toggle('cr-off', !toggle.checked);
+            toggle.addEventListener('change', syncOff);
+            syncOff();
+            return [row, features];
         }));
+    }
+
+    /** { autoNextEpisode: true, ... } d'après les cases d'options de plateforme. */
+    function featureValues() {
+        return Object.fromEntries([...platformsEl.querySelectorAll('input[data-feature]')]
+            .map((input) => [input.dataset.feature, input.checked]));
+    }
+
+    /** Sections repliables : l'état ouvert/fermé est retenu d'une ouverture du popup à l'autre. */
+    function bindGroups() {
+        const KEY = 'cr_popup_closed_groups';
+        let closed = [];
+        try {
+            closed = JSON.parse(localStorage.getItem(KEY)) || [];
+        } catch { /* valeur illisible : tout ouvert */ }
+        const groups = [...document.querySelectorAll('details.cr-group')];
+        groups.forEach((group) => {
+            group.open = !closed.includes(group.dataset.group);
+            group.addEventListener('toggle', () => {
+                const now = groups.filter((g) => !g.open).map((g) => g.dataset.group);
+                localStorage.setItem(KEY, JSON.stringify(now));
+            });
+        });
+        requestAnimationFrame(() => document.body.classList.add('cr-groups-ready'));
     }
 
     function disabledPlatforms() {
@@ -201,6 +239,7 @@
             menuAutoCloseSec: autoCloseInput.value,
             menuAutoCloseResume: autoCloseResumeInput.checked,
             disabledPlatforms: disabledPlatforms(),
+            ...featureValues(),
             hotkeys: HotkeyEditor.value()
         });
 
@@ -266,6 +305,7 @@
     async function init() {
         document.documentElement.lang = chrome.i18n.getUILanguage();
         I18n.translate();
+        bindGroups();
         countdownInput.min = CR.COUNTDOWN.min;
         countdownInput.max = CR.COUNTDOWN.max;
         autoCloseInput.min = CR.MENU_AUTO_CLOSE.min;

@@ -10,8 +10,100 @@ body {
     font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
+/* Hauteur bornée : le contenu défile, le bouton Enregistrer reste en bas. */
 .cr-popup {
-    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    max-height: 560px;
+}
+.cr-popup > .cr-menu-header {
+    margin: 0;
+    padding: 15px 15px 10px;
+}
+.cr-popup-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 10px 15px 5px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+.cr-popup-body::-webkit-scrollbar {
+    width: 6px;
+}
+.cr-popup-body::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+}
+.cr-popup-body::-webkit-scrollbar-thumb:hover {
+    background: rgba(244, 117, 33, 0.6);
+}
+.cr-popup-footer {
+    flex: 0 0 auto;
+    padding: 0 15px 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Sections repliables */
+.cr-group {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    margin-bottom: 10px;
+}
+.cr-group:last-child {
+    border-bottom: none;
+}
+.cr-group > summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+    margin-bottom: 8px;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+}
+.cr-group > summary::-webkit-details-marker {
+    display: none;
+}
+.cr-group > summary::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    margin-left: auto;
+    margin-right: 4px;
+    border-right: 2px solid #888;
+    border-bottom: 2px solid #888;
+    transform: rotate(-45deg);
+}
+/* Pas d'animation pendant la restauration de l'état à l'ouverture du popup. */
+.cr-groups-ready .cr-group > summary::after {
+    transition: transform 0.15s;
+}
+.cr-group[open] > summary::after {
+    transform: rotate(45deg);
+}
+.cr-group > summary:hover {
+    color: #fff;
+}
+.cr-group > summary:hover::after {
+    border-color: #f47521;
+}
+.cr-group:not([open]) > summary {
+    margin-bottom: 4px;
+}
+
+/* Options propres à une plateforme, sous sa case */
+.cr-platform-features {
+    margin: -2px 0 6px 14px;
+    padding-left: 8px;
+    border-left: 2px solid #333;
+}
+.cr-platform-features .cr-hk-label {
+    color: #888;
+}
+.cr-platform-features.cr-off {
+    opacity: 0.45;
 }
 
 .cr-hint-block {

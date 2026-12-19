@@ -17,9 +17,14 @@ const AnimeSamaPlatform = (() => {
     const HELLO_RETRY_MS = 1000;
     const HELLO_MAX_TRIES = 15;
 
+    /** Après un passage auto, attente du lecteur avant de lancer la lecture. */
+    const AUTOPLAY_WAIT_MS = 20000;
+    const AUTOPLAY_POLL_MS = 250;
+
     /** ID reçu de la page, ou null. */
     let episode = null;
     let answered = false;
+    let autoplayStarted = false;
 
     const player = () => document.querySelector(PLAYER);
 
@@ -29,6 +34,25 @@ const AnimeSamaPlatform = (() => {
         } catch {
             return false;
         }
+    }
+
+    /**
+     * Lance la lecture dès que la vidéo est prête (JW Player suit l'élément vidéo).
+     * L'iframe a allow="autoplay" et la page a déjà eu un clic : le son est permis.
+     */
+    function autoplay() {
+        if (autoplayStarted) return;
+        autoplayStarted = true;
+        const deadline = Date.now() + AUTOPLAY_WAIT_MS;
+        const attempt = () => {
+            const video = document.querySelector(`${PLAYER} .jw-media video`);
+            if (video && video.readyState >= HTMLMediaElement.HAVE_METADATA) {
+                if (video.paused) video.play().catch(() => {});
+                return;
+            }
+            if (Date.now() < deadline) setTimeout(attempt, AUTOPLAY_POLL_MS);
+        };
+        attempt();
     }
 
     return Object.freeze({
@@ -48,6 +72,7 @@ const AnimeSamaPlatform = (() => {
                 const id = event.data.episodeId;
                 episode = typeof id === 'string' && VALID_ID.test(id) ? id : null;
                 answered = true;
+                if (episode && event.data.autoplay === true) autoplay();
             });
             let tries = 0;
             const hello = () => {
@@ -61,6 +86,12 @@ const AnimeSamaPlatform = (() => {
         /** L'URL de l'iframe ne dit rien de l'épisode : on rend celui que la page a envoyé. */
         episodeId() {
             return episode;
+        },
+
+        /** Demande à la page de passer à l'épisode suivant (elle recharge cette iframe). */
+        nextEpisode() {
+            const parentOrigin = location.ancestorOrigins[0];
+            if (episode && parentOrigin) window.parent.postMessage({ type: CR.ANIME_SAMA.NEXT }, parentOrigin);
         },
 
         findVideo() {

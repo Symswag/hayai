@@ -35,13 +35,40 @@ const AnimeSamaBridge = (() => {
         return `as:${match.slice(1).join('/').toLowerCase()}/${key}`;
     }
 
+    /** Délai pendant lequel l'épisode atteint par un passage auto démarre tout seul. */
+    const AUTOPLAY_WINDOW_MS = 30000;
+
     function start() {
         const player = () => document.getElementById('playerDF');
+        /** Épisode atteint par le dernier passage auto : { id, until } ou null. */
+        let autoplayTarget = null;
 
-        function message() {
+        function currentId() {
             const select = document.getElementById('selectEpisodes');
             const label = select?.options[select.selectedIndex]?.textContent;
-            return { type: CR.ANIME_SAMA.EPISODE, episodeId: episodeId(location.pathname, label) };
+            return episodeId(location.pathname, label);
+        }
+
+        function message() {
+            const id = currentId();
+            const autoplay = Boolean(autoplayTarget && autoplayTarget.id === id && Date.now() < autoplayTarget.until);
+            return { type: CR.ANIME_SAMA.EPISODE, episodeId: id, autoplay };
+        }
+
+        /** Le bouton « Suivant » de la page, s'il y a un épisode après celui-ci. */
+        function nextButton() {
+            const button = document.getElementById('nextEpisode');
+            if (!button || button.disabled || button.classList.contains('nav-btn-disabled')) return null;
+            return button;
+        }
+
+        function goNext() {
+            const button = nextButton();
+            if (!button) return;
+            const before = currentId();
+            button.click();
+            const after = currentId();
+            if (after && after !== before) autoplayTarget = { id: after, until: Date.now() + AUTOPLAY_WINDOW_MS };
         }
 
         /** Envoie l'épisode courant au lecteur, à l'origine de sa source uniquement. */
@@ -53,11 +80,11 @@ const AnimeSamaBridge = (() => {
             } catch { /* src invalide */ }
         }
 
-        // Le lecteur demande l'épisode quand son script démarre.
+        // Le lecteur demande l'épisode quand son script démarre, ou le suivant en fin d'épisode.
         window.addEventListener('message', (event) => {
-            if (event.data?.type !== CR.ANIME_SAMA.HELLO) return;
             if (!event.source || event.source !== player()?.contentWindow) return;
-            event.source.postMessage(message(), event.origin);
+            if (event.data?.type === CR.ANIME_SAMA.HELLO) event.source.postMessage(message(), event.origin);
+            else if (event.data?.type === CR.ANIME_SAMA.NEXT) goNext();
         });
         // Et on le pousse quand l'iframe (re)charge ou que la liste change, au cas où ce script
         // démarre après celui du lecteur. `load` ne remonte pas : écouté en phase de capture.

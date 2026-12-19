@@ -35,6 +35,12 @@
         }
     }
 
+    /** Fin de l'épisode : passage au suivant, sur les plateformes qui le permettent. */
+    function onEnded(video) {
+        if (video !== Player.video || !Session.isEnabled()) return;
+        if (Settings.get('autoNextEpisode') && Platform.current.nextEpisode) Platform.current.nextEpisode();
+    }
+
     function redrawHighlights() {
         if (Player.video && Session.episodeId) {
             Highlights.draw(SegmentStore.get(Session.episodeId), Player.video.duration);
@@ -66,6 +72,7 @@
         video.addEventListener('playing', () => startFrameLoop(video));
         if (!video.paused) startFrameLoop(video);
         video.addEventListener('pause', () => Countdown.hide());
+        video.addEventListener('ended', () => onEnded(video));
         ['loadedmetadata', 'durationchange'].forEach((name) => video.addEventListener(name, redrawHighlights));
         if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) onPlaybackTick();
     }

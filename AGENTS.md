@@ -86,6 +86,9 @@ test/            Node built-in test runner; load-scripts.js loads the classic sc
   - The full content script runs in that iframe (second manifest entry, `all_frames`); the adapter only matches when the direct parent (`location.ancestorOrigins[0]`) is anime-sama.
   - The iframe cannot see the episode: `bridges/anime-sama.js` (third manifest entry, top frame) builds `as:<work>/<season>/<lang>/<episode>` from the URL and `#selectEpisodes`, and answers the adapter's `postMessage` hello (`CR.ANIME_SAMA`). Both sides check the other's origin.
   - The language is part of the ID: VF and VOSTFR segments are separate.
+  - Auto next episode (`autoNextEpisode`, on by default): on `ended`, `main.js` calls the adapter's optional `nextEpisode()`. The adapter posts `CR.ANIME_SAMA.NEXT`; the bridge clicks the page's `#nextEpisode` (skipped when it has `nav-btn-disabled`), and the next `EPISODE` message for the new episode carries `autoplay: true` for 30 s, so the reloaded iframe calls `video.play()`.
+- **Platform features:** a setting that only matters on some platforms is listed in that platform's `features` in `CR.PLATFORMS` (a boolean `Settings` name). The popup shows it under the platform's switch, labelled `feature_<name>`.
+- **Popup:** height capped at 560 px; the sections scroll and the Save bar stays at the bottom. Sections are `<details class="cr-group" data-group>`; which ones are closed is kept in the popup's `localStorage` (`cr_popup_closed_groups`), not in settings.
 - **ADN player:** Video.js 8 in the page DOM. `video.currentTime` is enough to seek; the countdown is mounted in the player root, not the control bar, because Video.js hides the bar when the user is inactive.
 - **Episode storage:** each episode is a local record under `cr_episode:<episodeId>`, shaped `{ segments: { intro: {start, end}, ... }, pending: { intro: 'upsert' | 'delete' } }`.
   - Pending operations are flushed on the next load once the cloud is configured.

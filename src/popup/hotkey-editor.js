@@ -122,7 +122,6 @@ const HotkeyEditor = (() => {
     function render() {
         stopCapture();
         container.replaceChildren(
-            el('div', { class: 'cr-section-title', text: I18n.t('hotkeysTitle') }),
             renderSingleActions(),
             ...CR.SEEK_HOTKEY_ACTIONS.map(renderSeekAction),
             el('p', { class: 'cr-hint', text: I18n.t('hotkeysHint') })

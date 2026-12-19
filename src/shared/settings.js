@@ -82,7 +82,8 @@ const Settings = (() => {
         hotkeys: normalizeHotkeys,
         supabaseUrl: normalizeUrl,
         supabaseKey: normalizeString,
-        disabledPlatforms: normalizeDisabledPlatforms
+        disabledPlatforms: normalizeDisabledPlatforms,
+        autoNextEpisode: normalizeBoolean(true)
     };
 
     const NAMES = Object.keys(NORMALIZERS);

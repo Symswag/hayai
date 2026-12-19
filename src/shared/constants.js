@@ -19,14 +19,19 @@ const CR = Object.freeze({
         hotkeys: 'cr_hotkeys_multi',
         supabaseUrl: 'cr_supa_url',
         supabaseKey: 'cr_supa_key',
-        disabledPlatforms: 'cr_disabled_platforms'
+        disabledPlatforms: 'cr_disabled_platforms',
+        autoNextEpisode: 'cr_auto_next_episode'
     }),
 
-    /** Plateformes gérées (un adaptateur par plateforme dans src/content/platforms/). */
+    /**
+     * Plateformes gérées (un adaptateur par plateforme dans src/content/platforms/).
+     * `features` : réglages booléens (noms de Settings) qui ne servent que sur cette
+     * plateforme ; le popup les affiche sous sa case, avec le libellé feature_<nom>.
+     */
     PLATFORMS: Object.freeze([
-        Object.freeze({ id: 'crunchyroll', name: 'Crunchyroll' }),
-        Object.freeze({ id: 'adn', name: 'ADN' }),
-        Object.freeze({ id: 'animesama', name: 'Anime-Sama' })
+        Object.freeze({ id: 'crunchyroll', name: 'Crunchyroll', features: Object.freeze([]) }),
+        Object.freeze({ id: 'adn', name: 'ADN', features: Object.freeze([]) }),
+        Object.freeze({ id: 'animesama', name: 'Anime-Sama', features: Object.freeze(['autoNextEpisode']) })
     ]),
 
     /**
@@ -39,8 +44,10 @@ const CR = Object.freeze({
         HOST: /(^|\.)anime-sama\.[a-z]+$/,
         /** Le lecteur demande l'épisode courant. */
         HELLO: 'hayai:anime-sama:hello',
-        /** La page répond : { type, episodeId }. */
-        EPISODE: 'hayai:anime-sama:episode'
+        /** La page répond : { type, episodeId, autoplay? } ; autoplay après un passage auto. */
+        EPISODE: 'hayai:anime-sama:episode',
+        /** Le lecteur a fini l'épisode : la page passe au suivant. */
+        NEXT: 'hayai:anime-sama:next'
     }),
 
     /**

@@ -12,7 +12,9 @@
       <h3 data-i18n="configTitle"></h3>
     </div>
 
-    <div class="cr-section-title" data-i18n="cloudSection"></div>
+    <div class="cr-popup-body">
+    <details class="cr-group" data-group="cloud" open>
+    <summary class="cr-section-title" data-i18n="cloudSection"></summary>
     <p class="cr-hint cr-hint-block" data-i18n="configDesc"></p>
 
     <div class="cr-section cr-cloud-connected" id="cr-cloud-connected" hidden>
@@ -46,15 +48,16 @@
         <input type="password" class="cr-input-full" id="cr-supa-key" placeholder="sb_publishable_... / eyJhbGciOiJIUzI1Ni..." autocomplete="off">
       </div>
     </details>
+    </details>
 
-    <hr class="cr-separator">
-
-    <div class="cr-section-title" data-i18n="platformsSection"></div>
+    <details class="cr-group" data-group="platforms" open>
+    <summary class="cr-section-title" data-i18n="platformsSection"></summary>
+    <p class="cr-hint cr-hint-block" data-i18n="platformsHint"></p>
     <div class="cr-section" id="cr-platforms"></div>
+    </details>
 
-    <hr class="cr-separator">
-
-    <div class="cr-section-title" data-i18n="interfaceSection"></div>
+    <details class="cr-group" data-group="interface" open>
+    <summary class="cr-section-title" data-i18n="interfaceSection"></summary>
     <div class="cr-section">
       <div class="cr-hk-row">
         <label class="cr-hk-label" for="cr-countdown-sec" data-i18n="countdownLength"></label>
@@ -75,13 +78,18 @@
         <input type="checkbox" id="cr-menu-autoclose-resume">
       </div>
     </div>
+    </details>
 
-    <hr class="cr-separator">
-
+    <details class="cr-group" data-group="hotkeys" open>
+    <summary class="cr-section-title" data-i18n="hotkeysTitle"></summary>
     <div id="cr-hotkeys-container"></div>
+    </details>
+    </div>
 
-    <button type="submit" class="cr-btn-save" data-i18n="save"></button>
-    <div class="cr-sync-status" id="cr-status" aria-live="polite"></div>
+    <div class="cr-popup-footer">
+      <button type="submit" class="cr-btn-save" data-i18n="save"></button>
+      <div class="cr-sync-status" id="cr-status" aria-live="polite"></div>
+    </div>
   </form>
 
   <script src="../shared/constants.js"></script>

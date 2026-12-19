@@ -19,6 +19,8 @@
 //   button                     classes du bouton ⚙️ ({ className, iconClassName,
 //                              wrapperClassName, innerClassName })
 //   mountButton(wrapper, container) insère le bouton ; false si impossible
+//   nextEpisode()              facultatif : passe à l'épisode suivant (fin de vidéo,
+//                              réglage autoNextEpisode)
 // =====================================================================
 'use strict';
 
