@@ -153,6 +153,8 @@
     }
 
     async function start() {
+        // Thème de la plateforme : content.css règle --cr-accent selon cette classe.
+        if (Platform.current) document.documentElement.classList.add(`cr-platform-${Platform.current.id}`);
         await Settings.load();
         installListeners();
         sync();

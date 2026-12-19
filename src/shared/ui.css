@@ -21,7 +21,7 @@
 }
 .cr-menu-header h3 {
     margin: 0;
-    color: #f47521;
+    color: var(--cr-accent, #f47521);
     font-size: 16px;
     font-weight: 700;
     text-transform: uppercase;
@@ -78,8 +78,8 @@
 }
 .cr-btn-time {
     background: transparent;
-    color: #f47521;
-    border: 1px solid rgba(244, 117, 33, 0.3);
+    color: var(--cr-accent, #f47521);
+    border: 1px solid rgb(var(--cr-accent-rgb, 244 117 33) / 0.3);
     padding: 5px 6px;
     cursor: pointer;
     border-radius: 4px;
@@ -90,15 +90,15 @@
     justify-content: center;
 }
 .cr-btn-time:hover {
-    background: rgba(244, 117, 33, 0.1);
-    border-color: rgba(244, 117, 33, 0.6);
+    background: rgb(var(--cr-accent-rgb, 244 117 33) / 0.1);
+    border-color: rgb(var(--cr-accent-rgb, 244 117 33) / 0.6);
 }
 .cr-btn-time svg {
     width: 16px;
     height: 16px;
 }
 .cr-btn-save {
-    background: #f47521;
+    background: var(--cr-accent, #f47521);
     color: #fff;
     border: none;
     width: 100%;
@@ -112,7 +112,7 @@
     transition: background 0.2s;
 }
 .cr-btn-save:hover {
-    background: #df6210;
+    background: var(--cr-accent-hover, #df6210);
 }
 
 /* Lignes de formulaire */
@@ -148,7 +148,7 @@
     font-family: monospace;
 }
 .cr-row input[type="text"]:focus {
-    border-color: #f47521;
+    border-color: var(--cr-accent, #f47521);
     outline: none;
 }
 .cr-row select {
@@ -172,7 +172,7 @@
     box-sizing: border-box;
 }
 .cr-input-full:focus {
-    border-color: #f47521;
+    border-color: var(--cr-accent, #f47521);
     outline: none;
     color: #fff;
 }
@@ -187,13 +187,13 @@
     transition: all 0.2s;
 }
 .cr-number-field:focus-within {
-    border-color: #f47521;
-    box-shadow: 0 0 5px rgba(244, 117, 33, 0.2);
+    border-color: var(--cr-accent, #f47521);
+    box-shadow: 0 0 5px rgb(var(--cr-accent-rgb, 244 117 33) / 0.2);
 }
 .cr-number-field input {
     width: 35px;
     background: transparent;
-    color: #f47521;
+    color: var(--cr-accent, #f47521);
     border: none;
     padding: 4px 0 4px 6px;
     text-align: right;

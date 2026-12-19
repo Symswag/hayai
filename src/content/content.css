@@ -4,6 +4,14 @@
    du lecteur (svg, div positionnés...).
    ===================================================================== */
 
+/* Couleur d'accent : orange Crunchyroll par défaut (valeurs de repli des var()),
+   bleu ADN sur ADN. main.js pose la classe cr-platform-<id> sur <html>. */
+.cr-platform-adn {
+    --cr-accent: #0098ff;
+    --cr-accent-rgb: 0 152 255;
+    --cr-accent-hover: #006cb5;
+}
+
 /* Menu */
 .cr-panel {
     position: absolute;
@@ -71,7 +79,7 @@
     color: #fff;
 }
 #cr-skip-menu .cr-btn-time {
-    color: #f47521;
+    color: var(--cr-accent, #f47521);
     font-size: 13px;
 }
 #cr-skip-menu .cr-btn-time,
@@ -119,7 +127,7 @@
     box-shadow: none;
     color: inherit;
     vertical-align: middle;
-    accent-color: #f47521;
+    accent-color: var(--cr-accent, #f47521);
 }
 #cr-skip-menu .cr-row input[type="text"] {
     height: auto;
@@ -163,7 +171,7 @@
 }
 .cr-close-ring-progress {
     fill: none !important;
-    stroke: #f47521 !important;
+    stroke: var(--cr-accent, #f47521) !important;
     stroke-width: 3 !important;
     stroke-linecap: round !important;
     stroke-dasharray: 100 !important; /* = pathLength */
@@ -178,7 +186,7 @@
 .cr-panel::-webkit-scrollbar { width: 6px; }
 .cr-panel::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); border-radius: 4px; }
 .cr-panel::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 4px; }
-.cr-panel::-webkit-scrollbar-thumb:hover { background: rgba(244, 117, 33, 0.6); }
+.cr-panel::-webkit-scrollbar-thumb:hover { background: rgb(var(--cr-accent-rgb, 244 117 33) / 0.6); }
 
 /* Types de skip actifs */
 .cr-types-grid {
@@ -201,7 +209,7 @@
 .cr-types-grid input {
     margin-right: 5px;
     cursor: pointer;
-    accent-color: #f47521;
+    accent-color: var(--cr-accent, #f47521);
 }
 
 /* Segments enregistrés */
@@ -232,7 +240,7 @@
     border-color: rgba(255, 255, 255, 0.1);
 }
 .cr-saved-item b {
-    color: var(--cr-type-color, #f47521);
+    color: var(--cr-type-color, var(--cr-accent, #f47521));
 }
 .cr-saved-item button {
     background: rgba(217, 83, 79, 0.1);
@@ -255,7 +263,7 @@
     align-items: center;
 }
 #cr-skip-btn:hover svg {
-    fill: #f47521;
+    fill: var(--cr-accent, #f47521);
 }
 
 /* Bouton dans la barre Video.js d'ADN : même gabarit que ses boutons natifs (27 px, marges 9 px).
@@ -343,14 +351,14 @@
 }
 .cr-spinner-progress {
     fill: none !important;
-    stroke: #f47521 !important;
+    stroke: var(--cr-accent, #f47521) !important;
     stroke-width: 4 !important;
     stroke-linecap: round !important;
     stroke-dasharray: 126 !important; /* = Countdown.CIRCUMFERENCE */
     stroke-dashoffset: 0;
 }
 #cr-countdown-number {
-    color: #f47521;
+    color: var(--cr-accent, #f47521);
     font-size: 22px;
     font-weight: bold;
     font-family: "Segoe UI", Roboto, sans-serif;
