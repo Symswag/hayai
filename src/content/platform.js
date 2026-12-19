@@ -3,7 +3,10 @@
 //
 // Chaque adaptateur (src/content/platforms/*.js) expose :
 //   id                         identifiant (voir CR.PLATFORMS)
-//   matchesHost(hostname)      true si le domaine est celui de la plateforme
+//   matchesHost(hostname, ancestorOrigins)
+//                              true si la page est celle de la plateforme ;
+//                              ancestorOrigins sert aux lecteurs en iframe
+//   start()                    facultatif : appelé une fois si l'adaptateur est retenu
 //   episodeId(pathname)        ID d'épisode de l'URL, ou null ; préfixé par la
 //                              plateforme (ex. "adn:123"), sauf Crunchyroll
 //   findVideo()                élément <video> du lecteur, ou null
@@ -20,16 +23,22 @@
 'use strict';
 
 const Platform = (() => {
-    const ADAPTERS = [CrunchyrollPlatform, AdnPlatform];
+    const ADAPTERS = [CrunchyrollPlatform, AdnPlatform, AnimeSamaPlatform];
 
-    /** Adaptateur d'un domaine, ou null s'il n'est pas géré. */
-    function forHost(hostname) {
-        return ADAPTERS.find((adapter) => adapter.matchesHost(hostname)) || null;
+    /**
+     * Adaptateur d'une page, ou null si elle n'est pas gérée.
+     * @param {string} hostname
+     * @param {string[]} ancestorOrigins origines des cadres parents, du plus proche au plus haut
+     */
+    function forHost(hostname, ancestorOrigins = []) {
+        return ADAPTERS.find((adapter) => adapter.matchesHost(hostname, ancestorOrigins)) || null;
     }
 
-    return {
-        forHost,
-        /** Adaptateur de la page courante (null hors navigateur ou domaine inconnu). */
-        current: typeof location === 'undefined' ? null : forHost(location.hostname)
-    };
+    /** Adaptateur de la page courante (null hors navigateur ou page inconnue). */
+    const current = typeof location === 'undefined'
+        ? null
+        : forHost(location.hostname, [...(location.ancestorOrigins || [])]);
+    current?.start?.();
+
+    return { forHost, current };
 })();

@@ -3,7 +3,7 @@
     "message": "Hayai"
   },
   "extDescription": {
-    "message": "Améliorations du lecteur pour Crunchyroll et ADN : auto-skip (intro/outro/récap/preview), synchronisation cloud Supabase et raccourcis clavier."
+    "message": "Améliorations du lecteur pour Crunchyroll, ADN et anime-sama : auto-skip (intro/outro/récap/preview), synchronisation cloud Supabase et raccourcis clavier."
   },
   "configTitle": {
     "message": "⚙️ Paramètres"

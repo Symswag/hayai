@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "9.6.3",
+  "version": "9.7.0",
   "description": "__MSG_extDescription__",
   "default_locale": "en",
   "author": "Symswag",
@@ -44,6 +44,7 @@
         "src/shared/cloud.js",
         "src/content/platforms/crunchyroll.js",
         "src/content/platforms/adn.js",
+        "src/content/platforms/anime-sama.js",
         "src/content/platform.js",
         "src/content/state.js",
         "src/content/icons.js",
@@ -56,6 +57,57 @@
         "src/content/player-button.js",
         "src/content/hotkeys.js",
         "src/content/main.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "*://*.ansembed.net/*",
+        "*://*.vidmoly.to/*",
+        "*://*.vidmoly.net/*",
+        "*://*.vidmoly.biz/*",
+        "*://*.vidmoly.me/*"
+      ],
+      "css": [
+        "src/shared/ui.css",
+        "src/content/content.css"
+      ],
+      "js": [
+        "src/shared/constants.js",
+        "src/shared/i18n.js",
+        "src/shared/settings.js",
+        "src/shared/time.js",
+        "src/shared/dom.js",
+        "src/shared/cloud.js",
+        "src/content/platforms/crunchyroll.js",
+        "src/content/platforms/adn.js",
+        "src/content/platforms/anime-sama.js",
+        "src/content/platform.js",
+        "src/content/state.js",
+        "src/content/icons.js",
+        "src/content/segment-logic.js",
+        "src/content/segment-store.js",
+        "src/content/player.js",
+        "src/content/countdown.js",
+        "src/content/highlights.js",
+        "src/content/menu.js",
+        "src/content/player-button.js",
+        "src/content/hotkeys.js",
+        "src/content/main.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "*://*.anime-sama.tv/*",
+        "*://*.anime-sama.fr/*",
+        "*://*.anime-sama.si/*",
+        "*://*.anime-sama.org/*"
+      ],
+      "js": [
+        "src/shared/constants.js",
+        "src/content/bridges/anime-sama.js"
       ],
       "run_at": "document_idle"
     }

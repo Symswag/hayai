@@ -4,7 +4,7 @@ Notes for AI agents and contributors working on this repository. User-facing doc
 
 ## Project
 
-**Hayai** (formerly Crunchyroll Utilities) is a Chrome extension (Manifest V3). It works on Crunchyroll and ADN (animationdigitalnetwork.com/.de), and adds the following to their players:
+**Hayai** (formerly Crunchyroll Utilities) is a Chrome extension (Manifest V3). It works on Crunchyroll, ADN (animationdigitalnetwork.com/.de) and anime-sama (Vidmoly player only), and adds the following to their players:
 - auto-skip of segments (intro, outro, recap, preview), with a countdown before each skip;
 - local storage of segments, plus optional sync with the user's own Supabase table;
 - configurable keyboard shortcuts;
@@ -31,7 +31,8 @@ src/background/
   supabase.js        Supabase REST client (fetchEpisode, upsertSegment, deleteSegment, testConnection)
   supabase-oauth.js  "Connect with Supabase": OAuth PKCE flow, project choice, table setup
 src/content/     injected on every supported platform (manifest content_scripts.matches)
-  platforms/         one adapter per platform: crunchyroll.js, adn.js (all player-DOM specifics live here)
+  platforms/         one adapter per platform: crunchyroll.js, adn.js, anime-sama.js (all player-DOM specifics live here)
+  bridges/           scripts for a site's top frame when its player is in a cross-origin iframe (anime-sama.js)
   platform.js        Platform.current: adapter picked from location.hostname; documents the adapter interface
   state.js           Session (current episodeId from the adapter, isEnabled() for the per-platform switch)
   segment-logic.js   pure functions: activeSegments, findUpcoming, computeSkipTarget, guessType...
@@ -61,7 +62,7 @@ test/            Node built-in test runner; load-scripts.js loads the classic sc
 - **Site CSS leaks:** the menu is mounted inside the player, so global site rules reach it (ADN: Tailwind forms, `button { width: 100% }`, styled labels). `content.css` resets them with rules scoped to `#cr-skip-menu`.
 - **Settings:** always go through `Settings` (normalized, with defaults merged). The storage keys in `CR.STORAGE_KEYS` must keep their historical values (`cr_skip_types`, `cr_countdown_sec`, `cr_hotkeys_multi`, `cr_supa_url`, `cr_supa_key`) so existing users keep their data.
 - **Naming:** the visible name is Hayai (`extName`). Internal names keep the historical `cr` prefix on purpose: the `CR` global, `cr_*` storage keys, `cr-` CSS, and the Supabase project name `crunchyroll-utilities`.
-- **Platforms:** shared code never queries a player's DOM directly; it goes through `Platform.current` (see the interface at the top of `platform.js`). To add a platform: write `src/content/platforms/<id>.js`, add it to `ADAPTERS` in `platform.js`, to `CR.PLATFORMS`, to the manifest (`matches` and the script list, before `platform.js`), and add tests in `test/platform.test.js`.
+- **Platforms:** shared code never queries a player's DOM directly; it goes through `Platform.current` (see the interface at the top of `platform.js`). To add a platform: write `src/content/platforms/<id>.js`, add it to `ADAPTERS` in `platform.js`, to `CR.PLATFORMS`, to the manifest (`matches` and the script list, before `platform.js`; every entry that loads the content scripts), and add tests in `test/platform.test.js`.
 - **Network:** only the service worker calls Supabase. Content scripts and the popup go through `Cloud.*` → `chrome.runtime.sendMessage({ type, ...payload })`. The worker replies `{ ok, data }` or `{ ok: false, error }`. The worker reads credentials itself from `Settings`; they are never sent in messages.
   - Watch out: the message field is `type`, so the segment type is passed as `skipType`.
 - **Pure logic** (time maths, skip decisions) goes in `segment-logic.js` / `time.js` and gets unit tests.
@@ -79,8 +80,12 @@ test/            Node built-in test runner; load-scripts.js loads the classic sc
   - `oauth:*` messages are refused when they come from a tab.
 - **API keys:** publishable keys (`sb_publishable_...`) are not JWTs, so they are sent in the `apikey` header only; legacy JWT keys also go in `Authorization: Bearer`.
 
-- **Episode IDs** come from the adapter. Crunchyroll IDs are unprefixed (historical data); other platforms prefix theirs (`adn:<videoId>`). Segments are never shared across platforms: timings differ.
+- **Episode IDs** come from the adapter. Crunchyroll IDs are unprefixed (historical data); other platforms prefix theirs (`adn:<videoId>`, `as:<work>/<season>/<lang>/<episode>`). Segments are never shared across platforms: timings differ.
 - **Per-platform switch:** `disabledPlatforms` (`cr_disabled_platforms`, empty = all enabled). When the current platform is off, `sync()` removes everything injected and hotkeys (including the MalSync guard) do nothing.
+- **Anime-sama:** the site has no player of its own; each episode plays in an iframe of a host (`#playerDF`), reloaded on every episode or player change. Only Vidmoly (JW Player, `ansembed.net`, `vidmoly.*`) is supported.
+  - The full content script runs in that iframe (second manifest entry, `all_frames`); the adapter only matches when the direct parent (`location.ancestorOrigins[0]`) is anime-sama.
+  - The iframe cannot see the episode: `bridges/anime-sama.js` (third manifest entry, top frame) builds `as:<work>/<season>/<lang>/<episode>` from the URL and `#selectEpisodes`, and answers the adapter's `postMessage` hello (`CR.ANIME_SAMA`). Both sides check the other's origin.
+  - The language is part of the ID: VF and VOSTFR segments are separate.
 - **ADN player:** Video.js 8 in the page DOM. `video.currentTime` is enough to seek; the countdown is mounted in the player root, not the control bar, because Video.js hides the bar when the user is inactive.
 - **Episode storage:** each episode is a local record under `cr_episode:<episodeId>`, shaped `{ segments: { intro: {start, end}, ... }, pending: { intro: 'upsert' | 'delete' } }`.
   - Pending operations are flushed on the next load once the cloud is configured.

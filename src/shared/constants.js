@@ -25,8 +25,23 @@ const CR = Object.freeze({
     /** Plateformes gérées (un adaptateur par plateforme dans src/content/platforms/). */
     PLATFORMS: Object.freeze([
         Object.freeze({ id: 'crunchyroll', name: 'Crunchyroll' }),
-        Object.freeze({ id: 'adn', name: 'ADN' })
+        Object.freeze({ id: 'adn', name: 'ADN' }),
+        Object.freeze({ id: 'animesama', name: 'Anime-Sama' })
     ]),
+
+    /**
+     * Anime-sama lit chaque épisode dans l'iframe d'un hébergeur (Vidmoly...) qui ne voit
+     * pas l'épisode choisi : la page le lui envoie par postMessage
+     * (src/content/bridges/anime-sama.js → src/content/platforms/anime-sama.js).
+     */
+    ANIME_SAMA: Object.freeze({
+        /** Domaine de la page (son extension change de temps en temps). */
+        HOST: /(^|\.)anime-sama\.[a-z]+$/,
+        /** Le lecteur demande l'épisode courant. */
+        HELLO: 'hayai:anime-sama:hello',
+        /** La page répond : { type, episodeId }. */
+        EPISODE: 'hayai:anime-sama:episode'
+    }),
 
     /**
      * Connexion « Se connecter avec Supabase » (OAuth de la Management API).

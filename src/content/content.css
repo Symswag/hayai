@@ -5,11 +5,26 @@
    ===================================================================== */
 
 /* Couleur d'accent : orange Crunchyroll par défaut (valeurs de repli des var()),
-   bleu ADN sur ADN. main.js pose la classe cr-platform-<id> sur <html>. */
+   couleur du site ailleurs. main.js pose la classe cr-platform-<id> sur <html>. */
 .cr-platform-adn {
     --cr-accent: #0098ff;
     --cr-accent-rgb: 0 152 255;
     --cr-accent-hover: #006cb5;
+}
+.cr-platform-animesama {
+    --cr-accent: #3b82f6;
+    --cr-accent-rgb: 59 130 246;
+    --cr-accent-hover: #2563eb;
+}
+
+/* Anime-sama : le lecteur est une iframe d'environ 430 px de haut, et sa barre en fait 60.
+   Menu et compte à rebours descendent, et le menu prend la hauteur disponible. */
+.cr-platform-animesama .cr-panel {
+    bottom: 70px;
+    max-height: calc(100vh - 85px);
+}
+.cr-platform-animesama #cr-countdown-overlay {
+    bottom: 70px;
 }
 
 /* Menu */
@@ -293,6 +308,31 @@
     width: 20px !important;
     height: 20px !important;
     fill: #fff;
+}
+
+/* Bouton dans la barre de JW Player (anime-sama, lecteur Vidmoly) : icône native de 44 px. */
+.cr-jw-btn-wrapper,
+.cr-jw-btn-inner {
+    display: flex;
+    align-items: center;
+    height: 100%;
+}
+#cr-skip-btn.cr-jw-btn {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+#cr-skip-btn .cr-jw-icon {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
 }
 
 /* Marqueurs sur la timeline */

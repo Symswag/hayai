@@ -1,11 +1,11 @@
 # ⚙️ Hayai
 
-![Version](https://img.shields.io/badge/version-9.6.3-orange.svg)
+![Version](https://img.shields.io/badge/version-9.7.0-orange.svg)
 ![Platform](https://img.shields.io/badge/platform-Chrome%20Extension-blue.svg)
 
 *Hayai* (速い) means "fast" in Japanese. Hayai is a lightweight Chrome extension that improves streaming players: auto-skip of intros, outros, recaps and previews, optional cloud sync through Supabase, and customizable keyboard shortcuts. It was formerly called Crunchyroll Utilities.
 
-**Supported platforms:** Crunchyroll and ADN (Animation Digital Network). Each one can be turned off from the popup.
+**Supported platforms:** Crunchyroll, ADN (Animation Digital Network) and anime-sama (with the Vidmoly player, "Lecteur 1"). Each one can be turned off from the popup.
 
 ## ✨ Features
 
@@ -23,7 +23,7 @@
 2. Open `chrome://extensions` and enable **Developer mode**.
 3. Click **Load unpacked** and select the repository folder (the one containing `manifest.json`).
 
-After updating the files, click **Reload** on the extension card, then reload the Crunchyroll or ADN tab.
+After updating the files, click **Reload** on the extension card, then reload the Crunchyroll, ADN or anime-sama tab.
 
 ## ☁️ Cloud sync setup (Supabase, optional)
 
@@ -64,7 +64,7 @@ Open **Manual setup** in the popup to enter the credentials yourself.
 2. Copy the **Project URL** and the **publishable** (or legacy **anon**) API key.
 3. Paste both values and click **Save**: the popup tells you whether the connection works.
 
-Segments are stored per platform: Crunchyroll episode IDs are stored as-is, ADN ones with an `adn:` prefix (for example `adn:29344`), so the same table works for both.
+Segments are stored per platform: Crunchyroll episode IDs are stored as-is, ADN ones with an `adn:` prefix (for example `adn:29344`), anime-sama ones as `as:<work>/<season>/<language>/<episode>` (for example `as:firefly-wedding/saison1/vostfr/1`), so the same table works for all of them.
 
 Segments saved before the cloud was configured are uploaded the next time you open the episode.
 
