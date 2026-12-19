@@ -1,6 +1,6 @@
 # ⚙️ Hayai
 
-![Version](https://img.shields.io/badge/version-9.8.0-orange.svg)
+![Version](https://img.shields.io/badge/version-9.8.1-orange.svg)
 ![Platform](https://img.shields.io/badge/platform-Chrome%20Extension-blue.svg)
 
 *Hayai* (速い) means "fast" in Japanese. Hayai is a lightweight Chrome extension that improves streaming players: auto-skip of intros, outros, recaps and previews, optional cloud sync through Supabase, and customizable keyboard shortcuts. It was formerly called Crunchyroll Utilities.
@@ -86,7 +86,7 @@ The button only appears when `CR.SUPABASE_OAUTH.clientId` and `CR.SUPABASE_OAUTH
 
 ## 🎮 Usage
 
-1. Open an episode and click the ⚙️ button in the player controls (or press `M`).
+1. Open an episode and click the Hayai button (⏩ with a small gear) in the player controls (or press `M`).
 2. The form is pre-filled from the current position. Adjust the start/end and click **Save segment**.
 3. Or use the quick-add shortcuts (`I` intro, `O` outro, `U` smart add) to save a 90-second segment from the current time.
 4. Delete a segment with ✖ in the list.

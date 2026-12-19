@@ -41,7 +41,7 @@ src/content/     injected on every supported platform (manifest content_scripts.
   countdown.js       ring countdown shown before a skip
   highlights.js      timeline markers (idempotent through a signature check)
   menu.js            segment editor panel (#cr-skip-menu)
-  player-button.js   the gear button in the player controls
+  player-button.js   the Hayai button (opens the menu) in the player controls
   hotkeys.js         keydown handler (capture phase)
   main.js            entry point: sync loop, video binding, playback tick
 src/popup/       popup.html/js/css + hotkey-editor.js

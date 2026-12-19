@@ -1,5 +1,5 @@
 // =====================================================================
-// Bouton ⚙️ ajouté dans la barre de contrôles du lecteur.
+// Bouton Hayai (ouvre le menu) ajouté dans la barre de contrôles du lecteur.
 // =====================================================================
 'use strict';
 
@@ -14,7 +14,7 @@ const PlayerButton = (() => {
             title: I18n.t('extName'),
             // Mêmes classes que les boutons natifs du lecteur.
             class: style.className,
-            svg: Icons.gear
+            svg: Icons.hayai
         });
         if (style.iconClassName) button.querySelector('svg').setAttribute('class', style.iconClassName);
         const block = (event) => { event.preventDefault(); event.stopPropagation(); };

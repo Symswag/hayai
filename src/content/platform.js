@@ -16,7 +16,7 @@
 //   fullscreenButton()         bouton plein écran natif, ou null
 //   fullscreenTarget(container) élément à passer en plein écran sinon
 //   mountCountdown(root, video) insère le compte à rebours
-//   button                     classes du bouton ⚙️ ({ className, iconClassName,
+//   button                     classes du bouton Hayai ({ className, iconClassName,
 //                              wrapperClassName, innerClassName })
 //   mountButton(wrapper, container) insère le bouton ; false si impossible
 //   nextEpisode()              facultatif : passe à l'épisode suivant (fin de vidéo,
