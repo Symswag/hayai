@@ -61,16 +61,22 @@ const AdnPlatform = (() => {
         button: Object.freeze({
             className: 'vjs-control vjs-button cr-adn-btn',
             iconClassName: 'cr-adn-icon',
-            wrapperClassName: '',
+            wrapperClassName: 'cr-adn-btn-wrapper',
             innerClassName: 'cr-adn-btn-inner'
         }),
 
-        /** Avant le bouton « Versions » (sous-titres/audio), sinon avant le plein écran. */
+        /**
+         * Avant le bouton « Versions » (sous-titres/audio), sinon avant le plein écran.
+         * La barre ordonne ses enfants avec `order` (progression 0, temps 1, boutons 2) :
+         * le wrapper reçoit order 2 en CSS, sinon il s'affiche sous la barre de progression.
+         */
         mountButton(wrapper) {
             const bar = controlBar();
             if (!bar) return false;
-            const anchor = bar.querySelector('.vjs-select-audio-v3')
-                || bar.querySelector('.vjs-fullscreen-control');
+            const anchor = [
+                bar.querySelector(':scope > .vjs-select-audio-v3'),
+                bar.querySelector(':scope > .vjs-fullscreen-control')
+            ].find(Boolean);
             bar.insertBefore(wrapper, anchor || null);
             return true;
         }

@@ -30,6 +30,114 @@
     display: block;
 }
 
+/* Le menu est monté dans le lecteur, donc sous les styles globaux du site. Sur ADN, le
+   reset Tailwind et la feuille du lecteur visent button/label/input/select/h3 et passent
+   devant les classes cr- (boutons à 100 %, labels bleus, cases blanches, police 9 px).
+   Ces règles, préfixées par l'id, rétablissent le rendu des composants de ui.css. */
+#cr-skip-menu {
+    font-size: 14px;
+    line-height: normal;
+    text-align: left;
+    text-transform: none;
+    letter-spacing: normal;
+}
+#cr-skip-menu *:not(input[type="text"]) {
+    font-family: inherit;
+}
+#cr-skip-menu .cr-menu-header h3 {
+    display: block;
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+#cr-skip-menu button {
+    width: auto;
+    height: auto;
+    min-width: 0;
+    margin: 0;
+    line-height: normal;
+    text-transform: none;
+}
+#cr-skip-menu .cr-close {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    color: #aaa;
+    font-size: 18px;
+    line-height: 1;
+}
+#cr-skip-menu .cr-close:hover {
+    color: #fff;
+}
+#cr-skip-menu .cr-btn-time {
+    color: #f47521;
+    font-size: 13px;
+}
+#cr-skip-menu .cr-btn-time,
+#cr-skip-menu .cr-saved-item button {
+    border-width: 1px;
+    border-style: solid;
+}
+#cr-skip-menu .cr-btn-save {
+    width: 100%;
+    margin-top: 10px;
+    color: #fff;
+    font-size: 13px;
+    text-transform: uppercase;
+}
+#cr-skip-menu .cr-saved-item button {
+    color: #d9534f;
+    font-size: 11px;
+}
+#cr-skip-menu label {
+    min-width: 0;
+    color: inherit;
+    font-size: inherit;
+    font-weight: normal;
+    line-height: normal;
+    text-align: left;
+}
+#cr-skip-menu .cr-row label {
+    color: #ddd;
+}
+#cr-skip-menu .cr-types-grid label {
+    display: inline-flex;
+    align-items: center;
+}
+#cr-skip-menu input[type="checkbox"] {
+    -webkit-appearance: checkbox;
+    appearance: auto;
+    flex: 0 0 auto;
+    width: 13px;
+    height: 13px;
+    margin: 0 5px 0 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    vertical-align: middle;
+    accent-color: #f47521;
+}
+#cr-skip-menu .cr-row input[type="text"] {
+    height: auto;
+    margin: 0;
+    line-height: normal;
+    box-shadow: none;
+    font-family: monospace;
+}
+#cr-skip-menu .cr-row select {
+    -webkit-appearance: menulist;
+    appearance: auto;
+    height: auto;
+    margin: 0;
+    font-size: 13px;
+    line-height: normal;
+    box-shadow: none;
+}
+
 /* Bouton fermer : pendant la fermeture auto, la croix laisse place à un anneau qui se vide. */
 .cr-close {
     position: relative;
@@ -150,20 +258,32 @@
     fill: #f47521;
 }
 
-/* Bouton dans la barre Video.js d'ADN (tailles en em, comme ses boutons natifs) */
+/* Bouton dans la barre Video.js d'ADN : même gabarit que ses boutons natifs (27 px, marges 9 px).
+   order 2 = rang des boutons de la barre (progression 0, temps 1). */
+.cr-btn-wrapper.cr-adn-btn-wrapper {
+    order: 2;
+    flex: 0 0 auto;
+}
 .cr-adn-btn-inner {
     display: flex;
+    align-items: center;
     height: 100%;
 }
 #cr-skip-btn.cr-adn-btn {
     display: flex !important;
     align-items: center;
     justify-content: center;
+    flex: 0 0 auto;
+    width: 27px !important;
+    height: 27px !important;
+    margin: 0 9px;
+    padding: 0;
     cursor: pointer;
 }
 #cr-skip-btn .cr-adn-icon {
-    width: 1.8em !important;
-    height: 1.8em !important;
+    display: block !important;
+    width: 20px !important;
+    height: 20px !important;
     fill: #fff;
 }
 
