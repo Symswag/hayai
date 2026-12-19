@@ -9,9 +9,13 @@ const Highlights = (() => {
     let lastSignature = '';
 
     return {
+        clear() {
+            overlay?.remove();
+            lastSignature = '';
+        },
+
         draw(segments, duration) {
-            const slider = Player.timeline();
-            const track = slider?.parentElement;
+            const track = Platform.current.timelineTrack();
             if (!track) return;
 
             if (!overlay) overlay = el('div', { id: 'cr-progress-overlay' });

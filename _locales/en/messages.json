@@ -1,9 +1,9 @@
 {
   "extName": {
-    "message": "Crunchyroll Utilities"
+    "message": "Hayai"
   },
   "extDescription": {
-    "message": "Crunchyroll Swiss Army knife: auto-skip (intro/outro/recap/preview), Supabase cloud sync and keyboard shortcuts."
+    "message": "Streaming player tweaks for Crunchyroll and ADN: auto-skip (intro/outro/recap/preview), Supabase cloud sync and keyboard shortcuts."
   },
   "configTitle": {
     "message": "⚙️ Settings"
@@ -19,6 +19,9 @@
   },
   "supabaseKey": {
     "message": "API key (publishable / anon)"
+  },
+  "platformsSection": {
+    "message": "🌐 Platforms"
   },
   "interfaceSection": {
     "message": "⏱️ Interface"

@@ -75,7 +75,7 @@ const SegmentStore = (() => {
             await pushPending(episodeId, type);
             emitStatus(episodeId, 'synced');
         } catch (error) {
-            console.warn('[CR Utilities] Cloud sync failed:', error);
+            console.warn('[Hayai] Cloud sync failed:', error);
             emitStatus(episodeId, 'error');
         }
     }
@@ -126,7 +126,7 @@ const SegmentStore = (() => {
                 emitChange(episodeId);
                 emitStatus(episodeId, 'upToDate');
             } catch (error) {
-                console.warn('[CR Utilities] Cloud fetch failed:', error);
+                console.warn('[Hayai] Cloud fetch failed:', error);
                 emitStatus(episodeId, 'error');
             }
         },

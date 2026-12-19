@@ -140,7 +140,7 @@ body {
 #cr-menu-autoclose-sec {
     width: 42px;
 }
-#cr-menu-autoclose-resume {
+.cr-hk-row input[type="checkbox"] {
     accent-color: #f47521;
     margin: 0;
 }

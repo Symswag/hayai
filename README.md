@@ -1,17 +1,20 @@
-# ⚙️ Crunchyroll Utilities
+# ⚙️ Hayai
 
-![Version](https://img.shields.io/badge/version-9.5.0-orange.svg)
+![Version](https://img.shields.io/badge/version-9.6.0-orange.svg)
 ![Platform](https://img.shields.io/badge/platform-Chrome%20Extension-blue.svg)
 
-A lightweight "Swiss Army knife" Chrome extension for Crunchyroll: auto-skip of intros, outros, recaps and previews, optional cloud sync through Supabase, and customizable keyboard shortcuts.
+*Hayai* (速い) means "fast" in Japanese. Hayai is a lightweight Chrome extension that improves streaming players: auto-skip of intros, outros, recaps and previews, optional cloud sync through Supabase, and customizable keyboard shortcuts. It was formerly called Crunchyroll Utilities.
+
+**Supported platforms:** Crunchyroll and ADN (Animation Digital Network). Each one can be turned off from the popup.
 
 ## ✨ Features
 
-* ⏭️ **Auto-skip** of your saved segments, with a configurable countdown before each skip. Chained segments are skipped in one jump, and the video always stops 2 seconds before the end so Crunchyroll's "next episode" kicks in.
+* ⏭️ **Auto-skip** of your saved segments, with a configurable countdown before each skip. Chained segments are skipped in one jump, and the video always stops 2 seconds before the end so the player's "next episode" kicks in.
 * 💾 **Local-first storage**: segments are saved in the browser immediately and work without any cloud. Changes that could not be sent are queued and retried.
 * ☁️ **Cloud sync (optional)** through your own Supabase table, to share segments between devices.
 * ⌨️ **Keyboard shortcuts** (play/pause, fullscreen, seek, quick add, menu...), editable from the extension popup.
 * 🎨 **Timeline markers**: green = intro, red = outro, yellow = recap, blue = preview.
+* 🌐 **Per-platform switch** in the popup, to turn the extension off on one platform only.
 * 🌍 English and French, following the browser language.
 
 ## 🚀 Installation
@@ -20,7 +23,7 @@ A lightweight "Swiss Army knife" Chrome extension for Crunchyroll: auto-skip of 
 2. Open `chrome://extensions` and enable **Developer mode**.
 3. Click **Load unpacked** and select the repository folder (the one containing `manifest.json`).
 
-After updating the files, click **Reload** on the extension card, then reload the Crunchyroll tab.
+After updating the files, click **Reload** on the extension card, then reload the Crunchyroll or ADN tab.
 
 ## ☁️ Cloud sync setup (Supabase, optional)
 
@@ -30,7 +33,7 @@ After updating the files, click **Reload** on the extension card, then reload th
 2. Sign in to Supabase and authorize the extension.
 3. Reopen the popup and pick a project in the list:
    - an existing project, then click **Use this project**;
-   - or **Create a new project**, then click **Create the project**. The extension creates a project named `crunchyroll-utilities` in your organization, in the region closest to you. This takes 1 to 2 minutes, and you can close the popup in the meantime. Its database password is random: reset it from the Supabase dashboard if you ever need it.
+   - or **Create a new project**, then click **Create the project**. The extension creates a project named `crunchyroll-utilities` (its historical name) in your organization, in the region closest to you. This takes 1 to 2 minutes, and you can close the popup in the meantime. Its database password is random: reset it from the Supabase dashboard if you ever need it.
 
 The extension then creates the `episode_skips` table in that project, with row-level security and an access policy for the public key. It reads the project URL and its public API key, saves them, and checks the connection. The Supabase authorization is only used for this setup: the extension revokes it once setup is done.
 
@@ -60,6 +63,8 @@ Open **Manual setup** in the popup to enter the credentials yourself.
    For a personal project you can disable RLS on this table; otherwise add select/insert/update/delete policies for the `anon` role.
 2. Copy the **Project URL** and the **publishable** (or legacy **anon**) API key.
 3. Paste both values and click **Save**: the popup tells you whether the connection works.
+
+Segments are stored per platform: Crunchyroll episode IDs are stored as-is, ADN ones with an `adn:` prefix (for example `adn:29344`), so the same table works for both.
 
 Segments saved before the cloud was configured are uploaded the next time you open the episode.
 
@@ -94,7 +99,8 @@ assets/icons/                    extension icons
 src/shared/      code shared by every context (constants, settings, i18n, time, DOM, cloud messaging, common CSS)
 src/background/  service worker: Supabase REST client and OAuth connection
 supabase/functions/oauth-token/  Edge Function that exchanges OAuth codes (keeps the client secret)
-src/content/     content script injected in Crunchyroll (player, skip engine, countdown, menu, shortcuts)
+src/content/     content script injected in the supported players (player, skip engine, countdown, menu, shortcuts)
+  platforms/     one adapter per platform (crunchyroll.js, adn.js): everything that depends on its player's DOM
 src/popup/       extension popup (settings and shortcut editor)
 test/            unit tests (Node's built-in test runner)
 ```

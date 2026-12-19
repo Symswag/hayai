@@ -46,13 +46,7 @@ const Countdown = (() => {
             if (!root) build();
             animationEndsAt = null;
 
-            const controlsRoot = document.querySelector('[data-testid="player-controls-root"]');
-            if (controlsRoot) {
-                const spacer = controlsRoot.querySelector('.kat\\:grow');
-                controlsRoot.insertBefore(root, spacer?.nextSibling || null);
-            } else {
-                (video.closest('[data-testid="vilos-player"]') || video.parentNode).append(root);
-            }
+            Platform.current.mountCountdown(root, video);
         },
 
         /** Affiche/actualise le compte à rebours : `remaining` secondes sur `total`. */
@@ -71,6 +65,11 @@ const Countdown = (() => {
         hide() {
             animationEndsAt = null;
             root?.classList.remove('cr-show');
+        },
+
+        unmount() {
+            Countdown.hide();
+            root?.remove();
         }
     };
 })();

@@ -1,6 +1,6 @@
 // =====================================================================
-// Accès au lecteur Crunchyroll : élément <video>, conteneur, navigation
-// dans la vidéo et plein écran.
+// Accès au lecteur de la plateforme courante (via son adaptateur) :
+// élément <video>, conteneur, navigation dans la vidéo et plein écran.
 // =====================================================================
 'use strict';
 
@@ -12,17 +12,15 @@ const Player = (() => {
     let container = null;
     let seekLockedUntil = 0;
 
-    const timeline = () => document.querySelector('input.timeline-slider[type="range"]');
-
     return {
         get video() { return video; },
         get container() { return container; },
 
         /** Recherche le lecteur dans la page ; retourne true s'il est disponible. */
         attach() {
-            const found = document.querySelector('video');
-            video = found;
-            container = found?.parentElement?.parentElement || null;
+            const platform = Platform.current;
+            video = platform?.findVideo() || null;
+            container = video ? platform.findContainer(video) : null;
             return Boolean(video && container);
         },
 
@@ -35,30 +33,16 @@ const Player = (() => {
             return performance.now() < seekLockedUntil;
         },
 
-        timeline,
-
         /**
-         * Saute à `time` (secondes). Passe par la barre de progression pour
-         * que le lecteur Crunchyroll mette son propre état à jour.
+         * Saute à `time` (secondes). Passe par le lecteur natif quand l'adaptateur
+         * le permet, pour qu'il mette son propre état à jour.
          */
         seek(time) {
             if (!video) return;
             const target = Math.max(0, time);
             seekLockedUntil = performance.now() + SEEK_LOCK_MS;
 
-            const slider = timeline();
-            if (!slider) {
-                video.currentTime = target;
-                return;
-            }
-            // Un <input type="range"> arrondit sa valeur à son pas (1 par défaut) :
-            // on l'ouvre pour garder la précision au centième.
-            if (slider.step !== 'any') slider.step = 'any';
-            slider.value = target;
-            slider.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-            slider.dispatchEvent(new Event('input', { bubbles: true }));
-            slider.dispatchEvent(new Event('change', { bubbles: true }));
-            slider.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+            if (!Platform.current.seek(video, target)) video.currentTime = target;
         },
 
         seekBy(delta) {
@@ -84,16 +68,13 @@ const Player = (() => {
         },
 
         toggleFullscreen() {
-            const nativeButton = document.querySelector(
-                '[data-testid="fullscreen-button"], [data-testid="exit-fullscreen-button"],'
-                + ' [aria-label="Fullscreen"], [aria-label="Exit Fullscreen"]'
-            );
+            const nativeButton = Platform.current.fullscreenButton();
             if (nativeButton) {
                 nativeButton.click();
             } else if (document.fullscreenElement) {
                 document.exitFullscreen().catch(() => {});
             } else {
-                const target = document.querySelector('.video-player') || container || document.documentElement;
+                const target = Platform.current.fullscreenTarget(container) || document.documentElement;
                 target.requestFullscreen().catch(() => {});
             }
         }

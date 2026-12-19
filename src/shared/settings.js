@@ -64,6 +64,13 @@ const Settings = (() => {
     /** Booléen, `fallback` si la valeur stockée n'en est pas un. */
     const normalizeBoolean = (fallback) => (raw) => (typeof raw === 'boolean' ? raw : fallback);
 
+    /** IDs de plateformes connus, sans doublon ; toutes activées par défaut. */
+    function normalizeDisabledPlatforms(raw) {
+        if (!Array.isArray(raw)) return [];
+        const known = CR.PLATFORMS.map((platform) => platform.id);
+        return known.filter((id) => raw.includes(id));
+    }
+
     const normalizeUrl = (raw) => (typeof raw === 'string' ? raw.trim().replace(/\/+$/, '') : '');
     const normalizeString = (raw) => (typeof raw === 'string' ? raw.trim() : '');
 
@@ -74,7 +81,8 @@ const Settings = (() => {
         menuAutoCloseResume: normalizeBoolean(true),
         hotkeys: normalizeHotkeys,
         supabaseUrl: normalizeUrl,
-        supabaseKey: normalizeString
+        supabaseKey: normalizeString,
+        disabledPlatforms: normalizeDisabledPlatforms
     };
 
     const NAMES = Object.keys(NORMALIZERS);
@@ -109,6 +117,7 @@ const Settings = (() => {
         normalizeCountdown,
         normalizeMenuAutoClose,
         normalizeUrl,
+        normalizeDisabledPlatforms,
 
         /** Charge tous les réglages depuis chrome.storage.local. */
         async load() {
@@ -131,6 +140,10 @@ const Settings = (() => {
                 toStore[CR.STORAGE_KEYS[name]] = values[name];
             }
             await chrome.storage.local.set(toStore);
+        },
+
+        isPlatformEnabled(id) {
+            return !values.disabledPlatforms.includes(id);
         },
 
         isCloudConfigured() {

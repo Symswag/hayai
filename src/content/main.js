@@ -81,11 +81,24 @@
         if (episodeId) SegmentStore.load(episodeId);
     }
 
+    /** Retire tout ce qui a été injecté (plateforme désactivée depuis le popup). */
+    function removeInterface() {
+        Player.detach();
+        Countdown.unmount();
+        Menu.unmount();
+        PlayerButton.unmount();
+        Highlights.clear();
+    }
+
     /** Vérifie l'épisode courant et (ré)injecte l'interface si le lecteur a été re-rendu. */
     function sync() {
         const episodeId = Session.readEpisodeIdFromUrl();
         if (episodeId !== Session.episodeId) onEpisodeChange(episodeId);
 
+        if (!Session.isEnabled()) {
+            removeInterface();
+            return;
+        }
         if (!episodeId || !Player.attach()) {
             Player.detach();
             return;
@@ -133,6 +146,7 @@
         });
         Settings.onChange((changed) => {
             if (changed.includes('skipTypes')) Menu.syncSkipTypeCheckboxes();
+            if (changed.includes('disabledPlatforms')) sync();
             const credentialsChanged = changed.includes('supabaseUrl') || changed.includes('supabaseKey');
             if (credentialsChanged && Session.episodeId) SegmentStore.load(Session.episodeId);
         });
@@ -144,5 +158,5 @@
         sync();
     }
 
-    start().catch((error) => console.error('[CR Utilities] Initialisation failed:', error));
+    start().catch((error) => console.error('[Hayai] Initialisation failed:', error));
 })();

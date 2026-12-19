@@ -24,6 +24,7 @@
     const autoCloseInput = document.getElementById('cr-menu-autoclose-sec');
     const autoCloseResumeInput = document.getElementById('cr-menu-autoclose-resume');
     const statusEl = document.getElementById('cr-status');
+    const platformsEl = document.getElementById('cr-platforms');
 
     const cloud = {
         connected: document.getElementById('cr-cloud-connected'),
@@ -161,13 +162,34 @@
             applyOAuthState(state);
             setCloudStatus(state?.phase === 'connected' ? I18n.t('cloudConnectedOk', [state.projectName]) : '');
         } catch (error) {
-            console.warn('[CR Utilities] Supabase connection failed:', error);
+            console.warn('[Hayai] Supabase connection failed:', error);
             setCloudStatus(oauthErrorText(error.message));
             // L'état a pu changer (ex. session expirée) : le relire.
             applyOAuthState(await Cloud.oauthStatus().catch(() => null));
         } finally {
             button.disabled = false;
         }
+    }
+
+    /** Une case par plateforme, cochée si elle est activée. */
+    function renderPlatforms() {
+        platformsEl.replaceChildren(...CR.PLATFORMS.map((platform) => {
+            const id = `cr-platform-${platform.id}`;
+            return el('div', { class: 'cr-hk-row' },
+                el('label', { class: 'cr-hk-label', for: id, text: platform.name }),
+                el('input', {
+                    type: 'checkbox',
+                    id,
+                    'data-platform': platform.id,
+                    checked: Settings.isPlatformEnabled(platform.id)
+                }));
+        }));
+    }
+
+    function disabledPlatforms() {
+        return [...platformsEl.querySelectorAll('input[data-platform]')]
+            .filter((input) => !input.checked)
+            .map((input) => input.dataset.platform);
     }
 
     async function save(event) {
@@ -178,6 +200,7 @@
             countdownSec: countdownInput.value,
             menuAutoCloseSec: autoCloseInput.value,
             menuAutoCloseResume: autoCloseResumeInput.checked,
+            disabledPlatforms: disabledPlatforms(),
             hotkeys: HotkeyEditor.value()
         });
 
@@ -196,7 +219,7 @@
             await Cloud.testConnection();
             setStatus('savedCloudOk');
         } catch (error) {
-            console.warn('[CR Utilities] Supabase connection test failed:', error);
+            console.warn('[Hayai] Supabase connection test failed:', error);
             setStatus('savedCloudError');
         }
     }
@@ -254,6 +277,7 @@
         countdownInput.value = Settings.get('countdownSec');
         autoCloseInput.value = Settings.get('menuAutoCloseSec');
         autoCloseResumeInput.checked = Settings.get('menuAutoCloseResume');
+        renderPlatforms();
         HotkeyEditor.mount(document.getElementById('cr-hotkeys-container'), Settings.get('hotkeys'));
 
         // Sans app OAuth configurée, le réglage manuel est le seul moyen : l'ouvrir.

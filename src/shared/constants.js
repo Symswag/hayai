@@ -18,8 +18,15 @@ const CR = Object.freeze({
         menuAutoCloseResume: 'cr_menu_autoclose_resume',
         hotkeys: 'cr_hotkeys_multi',
         supabaseUrl: 'cr_supa_url',
-        supabaseKey: 'cr_supa_key'
+        supabaseKey: 'cr_supa_key',
+        disabledPlatforms: 'cr_disabled_platforms'
     }),
+
+    /** Plateformes gérées (un adaptateur par plateforme dans src/content/platforms/). */
+    PLATFORMS: Object.freeze([
+        Object.freeze({ id: 'crunchyroll', name: 'Crunchyroll' }),
+        Object.freeze({ id: 'adn', name: 'ADN' })
+    ]),
 
     /**
      * Connexion « Se connecter avec Supabase » (OAuth de la Management API).

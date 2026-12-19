@@ -21,7 +21,7 @@ const Menu = (() => {
 
     const TEMPLATE = `
         <div class="cr-menu-header">
-            <h3>⚙️ CR Utilities</h3>
+            <h3>⚙️ <span data-i18n="extName"></span></h3>
             <button class="cr-icon-btn cr-close" data-ref="close" data-i18n-title="close">
                 <span class="cr-close-x">✖</span>
                 <svg class="cr-close-ring" viewBox="0 0 24 24" aria-hidden="true">
@@ -222,6 +222,13 @@ const Menu = (() => {
             if (!panel) build();
             container.append(panel);
             Menu.renderSavedList();
+        },
+
+        /** Ferme et retire le menu (plateforme désactivée). */
+        unmount() {
+            if (!panel) return;
+            Menu.close();
+            panel.remove();
         },
 
         get element() { return panel; },

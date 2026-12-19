@@ -74,7 +74,7 @@ const Hotkeys = (() => {
      * @returns {boolean} true si l'événement a été arrêté.
      */
     function blockForMalSync(event) {
-        if (!isMalSyncCorrectionOpen()) return false;
+        if (!Session.isEnabled() || !isMalSyncCorrectionOpen()) return false;
         event.stopImmediatePropagation();
         return true;
     }

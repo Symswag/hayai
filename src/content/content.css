@@ -150,6 +150,23 @@
     fill: #f47521;
 }
 
+/* Bouton dans la barre Video.js d'ADN (tailles en em, comme ses boutons natifs) */
+.cr-adn-btn-inner {
+    display: flex;
+    height: 100%;
+}
+#cr-skip-btn.cr-adn-btn {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+#cr-skip-btn .cr-adn-icon {
+    width: 1.8em !important;
+    height: 1.8em !important;
+    fill: #fff;
+}
+
 /* Marqueurs sur la timeline */
 #cr-progress-overlay {
     position: absolute;

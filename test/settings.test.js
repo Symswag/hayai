@@ -58,3 +58,14 @@ test('normalizeSeekTime keeps hundredths and enforces the minimum step', () => {
     const hotkeys = Settings.normalizeHotkeys({ forward: [{ key: 'KeyD', time: 0.01 }] });
     assert.equal(hotkeys.forward[0].time, 0.01);
 });
+
+test('normalizeDisabledPlatforms keeps known platform IDs only', () => {
+    assert.deepEqual(plain(Settings.normalizeDisabledPlatforms(undefined)), []);
+    assert.deepEqual(plain(Settings.normalizeDisabledPlatforms(['adn', 'adn', 'unknown'])), ['adn']);
+    assert.deepEqual(plain(Settings.normalizeDisabledPlatforms('adn')), []);
+});
+
+test('every platform is enabled by default', () => {
+    assert.equal(Settings.isPlatformEnabled('crunchyroll'), true);
+    assert.equal(Settings.isPlatformEnabled('adn'), true);
+});

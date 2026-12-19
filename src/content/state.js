@@ -4,11 +4,16 @@
 'use strict';
 
 const Session = {
-    /** Identifiant de l'épisode affiché (segment d'URL après /watch/), ou null. */
+    /** Identifiant de l'épisode affiché (donné par l'adaptateur de la plateforme), ou null. */
     episodeId: null,
 
+    /** La plateforme courante est gérée et activée dans les réglages. */
+    isEnabled() {
+        return Boolean(Platform.current && Settings.isPlatformEnabled(Platform.current.id));
+    },
+
     readEpisodeIdFromUrl() {
-        const match = window.location.pathname.match(/\/watch\/([^/]+)/);
-        return match ? match[1] : null;
+        if (!Session.isEnabled()) return null;
+        return Platform.current.episodeId(window.location.pathname);
     }
 };

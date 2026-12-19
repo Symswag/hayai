@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "9.5.0",
+  "version": "9.6.0",
   "description": "__MSG_extDescription__",
   "default_locale": "en",
   "author": "Symswag",
@@ -27,7 +27,9 @@
   "content_scripts": [
     {
       "matches": [
-        "*://*.crunchyroll.com/*"
+        "*://*.crunchyroll.com/*",
+        "*://*.animationdigitalnetwork.com/*",
+        "*://*.animationdigitalnetwork.de/*"
       ],
       "css": [
         "src/shared/ui.css",
@@ -40,6 +42,9 @@
         "src/shared/time.js",
         "src/shared/dom.js",
         "src/shared/cloud.js",
+        "src/content/platforms/crunchyroll.js",
+        "src/content/platforms/adn.js",
+        "src/content/platform.js",
         "src/content/state.js",
         "src/content/icons.js",
         "src/content/segment-logic.js",

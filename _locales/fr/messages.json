@@ -1,9 +1,9 @@
 {
   "extName": {
-    "message": "Crunchyroll Utilities"
+    "message": "Hayai"
   },
   "extDescription": {
-    "message": "Couteau suisse Crunchyroll : auto-skip (intro/outro/récap/preview), synchronisation cloud Supabase et raccourcis clavier."
+    "message": "Améliorations du lecteur pour Crunchyroll et ADN : auto-skip (intro/outro/récap/preview), synchronisation cloud Supabase et raccourcis clavier."
   },
   "configTitle": {
     "message": "⚙️ Paramètres"
@@ -19,6 +19,9 @@
   },
   "supabaseKey": {
     "message": "Clé API (publishable / anon)"
+  },
+  "platformsSection": {
+    "message": "🌐 Plateformes"
   },
   "interfaceSection": {
     "message": "⏱️ Interface"

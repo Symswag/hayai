@@ -194,7 +194,7 @@ notify pgrst, 'reload schema';
         await chrome.storage.session.remove(SESSION_KEY);
         if (session?.refreshToken) {
             await proxy({ action: 'revoke', refresh_token: session.refreshToken })
-                .catch((error) => console.warn('[CR Utilities] OAuth token revocation failed:', error));
+                .catch((error) => console.warn('[Hayai] OAuth token revocation failed:', error));
         }
     }
 
@@ -278,7 +278,7 @@ notify pgrst, 'reload schema';
                     await endSession(session);
                     throw error;
                 }
-                console.warn('[CR Utilities] Could not list Supabase organizations:', error);
+                console.warn('[Hayai] Could not list Supabase organizations:', error);
             }
             if (!session.projects.length && !session.organizations.length) {
                 await endSession(session);
@@ -368,7 +368,7 @@ notify pgrst, 'reload schema';
                 return await setupProject(session, project);
             } catch (error) {
                 if (error.code === 'session_expired' || Date.now() > deadline) throw error;
-                console.warn('[CR Utilities] New project not ready yet, retrying:', error);
+                console.warn('[Hayai] New project not ready yet, retrying:', error);
                 await sleep(CREATE_POLL_MS);
                 session = await activeSession();
             }
