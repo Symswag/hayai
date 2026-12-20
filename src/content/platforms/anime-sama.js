@@ -28,6 +28,33 @@ const AnimeSamaPlatform = (() => {
 
     const player = () => document.querySelector(PLAYER);
 
+    /** Bouton plein écran de JW Player (hors publicité). */
+    const FULLSCREEN_BUTTON = '.jw-icon-fullscreen:not(.jw-fullscreen-ima)';
+    /** Événements du bouton plein écran que JW Player ne doit pas voir. */
+    const FULLSCREEN_EVENTS = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click'];
+
+    /**
+     * Le plein écran est confié à la page (voir bridges/anime-sama.js) : elle met en plein
+     * écran le cadre de l'iframe, qui survit au changement d'épisode. JW Player ne doit pas
+     * lancer le sien, qui consommerait le clic dont la page a besoin. Si l'iframe est déjà
+     * en plein écran (secours de la page), JW Player garde la main pour en sortir.
+     */
+    function delegateFullscreen(parentOrigin) {
+        const intercept = (event) => {
+            if (document.fullscreenElement) return;
+            const target = event.target instanceof Element ? event.target : null;
+            const isButton = Boolean(target?.closest(`${PLAYER} ${FULLSCREEN_BUTTON}`));
+            // Double-clic sur l'image : raccourci plein écran de JW Player.
+            const isDisplay = event.type === 'dblclick' && Boolean(target?.closest(PLAYER)) && !target.closest('.jw-controlbar');
+            if (!isButton && !isDisplay) return;
+            event.stopImmediatePropagation();
+            if (event.type === 'click' || event.type === 'dblclick') {
+                window.parent.postMessage({ type: CR.ANIME_SAMA.FULLSCREEN }, parentOrigin);
+            }
+        };
+        for (const type of [...FULLSCREEN_EVENTS, 'dblclick']) window.addEventListener(type, intercept, true);
+    }
+
     function isAnimeSamaOrigin(origin) {
         try {
             return CR.ANIME_SAMA.HOST.test(new URL(origin).hostname);
@@ -75,6 +102,7 @@ const AnimeSamaPlatform = (() => {
                 if (episode) answered = true;
                 if (episode && event.data.autoplay === true) autoplay();
             });
+            delegateFullscreen(parentOrigin);
             let tries = 0;
             const hello = () => {
                 if (answered || ++tries > HELLO_MAX_TRIES) return;

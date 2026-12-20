@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "9.8.2",
+  "version": "9.8.3",
   "description": "__MSG_extDescription__",
   "default_locale": "en",
   "author": "Symswag",
@@ -109,6 +109,7 @@
         "src/shared/constants.js",
         "src/content/bridges/anime-sama.js"
       ],
+      "css": ["src/content/bridges/anime-sama.css"],
       "run_at": "document_idle"
     }
   ],

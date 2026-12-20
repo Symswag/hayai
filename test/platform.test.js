@@ -83,7 +83,25 @@ function fakeAnimeSamaPage() {
     const intervals = [];
     const frameWindow = { postMessage: (data, origin) => sent.push({ data, origin }) };
     const select = { options: [], selectedIndex: -1 };
-    const frame = { src: 'https://ansembed.net/embed-1.html', contentWindow: frameWindow };
+    const classes = new Set();
+    const zone = {
+        classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), contains: (c) => classes.has(c) },
+        fullscreenRequests: 0,
+        refuseFullscreen: false,
+        requestFullscreen() {
+            this.fullscreenRequests += 1;
+            return this.refuseFullscreen ? Promise.reject(new Error('no activation')) : Promise.resolve();
+        }
+    };
+    const newFrame = () => ({
+        src: 'https://ansembed.net/embed-1.html',
+        contentWindow: frameWindow,
+        parentElement: zone,
+        fullscreenRequests: 0,
+        requestFullscreen() { this.fullscreenRequests += 1; return Promise.resolve(); }
+    });
+    let frame = newFrame();
+    const docListeners = {};
     const nextButton = {
         disabled: false,
         classList: { contains: () => false },
@@ -95,7 +113,10 @@ function fakeAnimeSamaPage() {
     window.top = window;
     const document = {
         getElementById: (id) => ({ selectEpisodes: select, playerDF: frame, nextEpisode: nextButton })[id] || null,
-        addEventListener: () => {}
+        addEventListener: (type, fn) => { docListeners[type] = fn; },
+        fullscreenElement: null,
+        exits: 0,
+        exitFullscreen() { this.exits += 1; return Promise.resolve(); }
     };
     const page = loadScripts(
         ['src/shared/constants.js', 'src/content/bridges/anime-sama.js'],
@@ -116,6 +137,19 @@ function fakeAnimeSamaPage() {
             select.selectedIndex = index;
         },
         tick: () => intervals.forEach((fn) => fn()),
+        document,
+        zone,
+        classes,
+        get frame() { return frame; },
+        /** La page remplace l'iframe (nouvel épisode). */
+        replaceFrame() { frame = newFrame(); },
+        /** Le navigateur change d'élément en plein écran. */
+        async fullscreen(element) {
+            document.fullscreenElement = element;
+            docListeners.fullscreenchange();
+            await new Promise((resolve) => setImmediate(resolve));
+        },
+        settle: () => new Promise((resolve) => setImmediate(resolve)),
         fromPlayer: (type) => listeners.message({ source: frameWindow, origin: 'https://ansembed.net', data: { type } }),
         CR: page.CR
     };
@@ -151,4 +185,37 @@ test('the anime-sama bridge autoplays only in the reloaded frame after an automa
     // La nouvelle iframe demande l'épisode : elle le lance.
     page.fromPlayer(page.CR.ANIME_SAMA.HELLO);
     assert.equal(page.sent.at(-1).data.autoplay, true);
+});
+
+test('the anime-sama bridge puts the player frame fullscreen, so it survives the next episode', async () => {
+    const page = fakeAnimeSamaPage();
+
+    // Clic sur le bouton plein écran du lecteur : c'est le cadre, qui reste, qui passe en plein écran.
+    page.fromPlayer(page.CR.ANIME_SAMA.FULLSCREEN);
+    await page.settle();
+    assert.equal(page.zone.fullscreenRequests, 1);
+    assert.ok(page.classes.has('cr-as-fullscreen'));
+    await page.fullscreen(page.zone);
+
+    // Nouvel épisode : la page remplace l'iframe, le cadre reste en plein écran.
+    page.replaceFrame();
+    await page.fullscreen(page.zone);
+    assert.ok(page.classes.has('cr-as-fullscreen'));
+
+    // Le bouton du nouveau lecteur sert alors à en sortir.
+    page.fromPlayer(page.CR.ANIME_SAMA.FULLSCREEN);
+    assert.equal(page.document.exits, 1);
+    await page.fullscreen(null);
+    assert.ok(!page.classes.has('cr-as-fullscreen'));
+    assert.equal(page.zone.fullscreenRequests, 1);
+});
+
+test('the anime-sama bridge falls back to the frame fullscreen when the browser refuses the switch', async () => {
+    const page = fakeAnimeSamaPage();
+    page.zone.refuseFullscreen = true;
+    page.fromPlayer(page.CR.ANIME_SAMA.FULLSCREEN);
+    await page.settle();
+    assert.equal(page.zone.fullscreenRequests, 1);
+    assert.ok(!page.classes.has('cr-as-fullscreen'));
+    assert.equal(page.frame.fullscreenRequests, 1);
 });

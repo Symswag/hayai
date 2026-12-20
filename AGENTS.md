@@ -32,7 +32,7 @@ src/background/
   supabase-oauth.js  "Connect with Supabase": OAuth PKCE flow, project choice, table setup
 src/content/     injected on every supported platform (manifest content_scripts.matches)
   platforms/         one adapter per platform: crunchyroll.js, adn.js, anime-sama.js (all player-DOM specifics live here)
-  bridges/           scripts for a site's top frame when its player is in a cross-origin iframe (anime-sama.js)
+  bridges/           scripts for a site's top frame when its player is in a cross-origin iframe (anime-sama.js + .css)
   platform.js        Platform.current: adapter picked from location.hostname; documents the adapter interface
   state.js           Session (current episodeId from the adapter, isEnabled() for the per-platform switch)
   segment-logic.js   pure functions: activeSegments, findUpcoming, computeSkipTarget, guessType...
@@ -88,6 +88,7 @@ test/            Node built-in test runner; load-scripts.js loads the classic sc
   - The language is part of the ID: VF and VOSTFR segments are separate.
   - Auto next episode (`autoNextEpisode`, on by default): on `ended`, `main.js` calls the adapter's optional `nextEpisode()`. The adapter posts `CR.ANIME_SAMA.NEXT`; the bridge clicks the page's `#nextEpisode` (skipped when it has `nav-btn-disabled`), and the next `EPISODE` message for the new episode carries `autoplay: true` for 30 s, so the reloaded iframe calls `video.play()`.
   - Some Vidmoly HLS streams announce a duration slightly longer than their data: playback waits a fraction of a second before the end and `ended` never fires. `main.js` treats a `waiting`/`stalled` within `SegmentLogic.STALL_END_TOLERANCE` (1 s) of the end, with no progress for 1.5 s, as the end of the episode (once per video, re-armed after seeking back).
+  - Fullscreen survives the episode change: the page replaces the iframe, which would end an iframe fullscreen. The adapter intercepts JW Player's fullscreen button and double-click (capture phase, before JW sees them) and posts `CR.ANIME_SAMA.FULLSCREEN`; the bridge then puts the iframe's parent (`.ct-lecteur`, class `cr-as-fullscreen`, styled by `bridges/anime-sama.css`) fullscreen, or exits. JW must not request its own fullscreen first: that consumes the user activation and the browser then refuses the container ("Permissions check failed"). If the browser refuses anyway, the bridge puts the iframe itself fullscreen (old behaviour).
 - **Platform features:** a setting that only matters on some platforms is listed in that platform's `features` in `CR.PLATFORMS` (a boolean `Settings` name). The popup shows it under the platform's switch, labelled `feature_<name>`.
 - **Popup:** height capped at 560 px; the sections scroll and the Save bar stays at the bottom. Sections are `<details class="cr-group" data-group>`; which ones are closed is kept in the popup's `localStorage` (`cr_popup_closed_groups`), not in settings.
 - **ADN player:** Video.js 8 in the page DOM. `video.currentTime` is enough to seek; the countdown is mounted in the player root, not the control bar, because Video.js hides the bar when the user is inactive.

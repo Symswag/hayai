@@ -1,0 +1,23 @@
+/* Plein écran gardé d'un épisode à l'autre (bridges/anime-sama.js) : le cadre du lecteur
+   est en plein écran et l'iframe, remplacée à chaque épisode, le remplit. */
+.cr-as-fullscreen:fullscreen {
+    background: #000 !important;
+    padding: 0 !important;
+}
+
+.cr-as-fullscreen:fullscreen > #playerDF {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    aspect-ratio: auto !important;
+}
+
+.cr-as-fullscreen:fullscreen > :not(#playerDF) {
+    display: none !important;
+}

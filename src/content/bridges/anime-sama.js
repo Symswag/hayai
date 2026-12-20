@@ -40,6 +40,39 @@ const AnimeSamaBridge = (() => {
     /** Vérification de l'épisode affiché, pour le renvoyer au lecteur s'il a changé. */
     const WATCH_MS = 500;
 
+    /** Classe posée sur le cadre du lecteur quand il est en plein écran (voir anime-sama.css). */
+    const FULLSCREEN_CLASS = 'cr-as-fullscreen';
+
+    /**
+     * Bascule le plein écran demandé par le bouton du lecteur. La page remplace l'iframe à
+     * chaque épisode : en plein écran, l'iframe l'emporterait avec elle. On y met donc son
+     * cadre (.ct-lecteur), qui reste. Le lecteur ne lance pas son propre plein écran : il
+     * consommerait le clic de l'utilisateur, sans lequel le navigateur refuse celui du cadre.
+     * Si le navigateur refuse quand même, l'iframe passe en plein écran comme avant.
+     * @param {Element|null} frame l'iframe du lecteur
+     */
+    function toggleFullscreen(frame) {
+        if (document.fullscreenElement) {
+            document.exitFullscreen().catch(() => {});
+            return;
+        }
+        const zone = frame?.parentElement;
+        if (!zone) return;
+        zone.classList.add(FULLSCREEN_CLASS);
+        zone.requestFullscreen().catch(() => {
+            zone.classList.remove(FULLSCREEN_CLASS);
+            frame.requestFullscreen?.().catch(() => {});
+        });
+    }
+
+    /** Retire la mise en forme du cadre en sortant du plein écran. */
+    function watchFullscreenExit(player) {
+        document.addEventListener('fullscreenchange', () => {
+            if (document.fullscreenElement) return;
+            player()?.parentElement?.classList.remove(FULLSCREEN_CLASS);
+        });
+    }
+
     function start() {
         const player = () => document.getElementById('playerDF');
         /** Épisode atteint par le dernier passage auto : { id, until } ou null. */
@@ -101,12 +134,14 @@ const AnimeSamaBridge = (() => {
             if (!event.source || event.source !== player()?.contentWindow) return;
             if (event.data?.type === CR.ANIME_SAMA.HELLO) event.source.postMessage(message(), event.origin);
             else if (event.data?.type === CR.ANIME_SAMA.NEXT) goNext();
+            else if (event.data?.type === CR.ANIME_SAMA.FULLSCREEN) toggleFullscreen(player());
         });
         // Et on le pousse quand l'iframe (re)charge ou que la liste change, au cas où ce script
         // démarre après celui du lecteur. `load` ne remonte pas : écouté en phase de capture.
         document.addEventListener('load', (event) => { if (event.target === player()) push(); }, true);
         document.addEventListener('change', (event) => { if (event.target?.id === 'selectEpisodes') push(); }, true);
         setInterval(pushIfChanged, WATCH_MS);
+        watchFullscreenExit(player);
         push();
     }
 

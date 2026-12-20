@@ -1,6 +1,6 @@
 # ⚙️ Hayai
 
-![Version](https://img.shields.io/badge/version-9.8.2-orange.svg)
+![Version](https://img.shields.io/badge/version-9.8.3-orange.svg)
 ![Platform](https://img.shields.io/badge/platform-Chrome%20Extension-blue.svg)
 
 *Hayai* (速い) means "fast" in Japanese. Hayai is a lightweight Chrome extension that improves streaming players: auto-skip of intros, outros, recaps and previews, optional cloud sync through Supabase, and customizable keyboard shortcuts. It was formerly called Crunchyroll Utilities.

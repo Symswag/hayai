@@ -47,7 +47,9 @@ const CR = Object.freeze({
         /** La page répond : { type, episodeId, autoplay? } ; autoplay après un passage auto. */
         EPISODE: 'hayai:anime-sama:episode',
         /** Le lecteur a fini l'épisode : la page passe au suivant. */
-        NEXT: 'hayai:anime-sama:next'
+        NEXT: 'hayai:anime-sama:next',
+        /** Le bouton plein écran du lecteur a été cliqué : la page bascule le plein écran. */
+        FULLSCREEN: 'hayai:anime-sama:fullscreen'
     }),
 
     /**
