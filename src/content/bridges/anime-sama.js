@@ -37,6 +37,8 @@ const AnimeSamaBridge = (() => {
 
     /** Délai pendant lequel l'épisode atteint par un passage auto démarre tout seul. */
     const AUTOPLAY_WINDOW_MS = 30000;
+    /** Vérification de l'épisode affiché, pour le renvoyer au lecteur s'il a changé. */
+    const WATCH_MS = 500;
 
     function start() {
         const player = () => document.getElementById('playerDF');
@@ -49,9 +51,14 @@ const AnimeSamaBridge = (() => {
             return episodeId(location.pathname, label);
         }
 
-        function message() {
+        /** Dernier ID envoyé au lecteur ; undefined avant le premier envoi. */
+        let lastSentId;
+
+        /** @param {boolean} allowAutoplay false quand l'iframe peut encore être celle de l'épisode fini. */
+        function message(allowAutoplay = true) {
             const id = currentId();
-            const autoplay = Boolean(autoplayTarget && autoplayTarget.id === id && Date.now() < autoplayTarget.until);
+            lastSentId = id;
+            const autoplay = allowAutoplay && Boolean(autoplayTarget && autoplayTarget.id === id && Date.now() < autoplayTarget.until);
             return { type: CR.ANIME_SAMA.EPISODE, episodeId: id, autoplay };
         }
 
@@ -63,7 +70,7 @@ const AnimeSamaBridge = (() => {
         }
 
         function goNext() {
-            const button = nextButton();
+            const button = nextButton();
             if (!button) return;
             const before = currentId();
             button.click();
@@ -72,12 +79,21 @@ const AnimeSamaBridge = (() => {
         }
 
         /** Envoie l'épisode courant au lecteur, à l'origine de sa source uniquement. */
-        function push() {
+        function push(allowAutoplay = true) {
             const frame = player();
             if (!frame?.contentWindow || !frame.src) return;
             try {
-                frame.contentWindow.postMessage(message(), new URL(frame.src).origin);
+                frame.contentWindow.postMessage(message(allowAutoplay), new URL(frame.src).origin);
             } catch { /* src invalide */ }
+        }
+
+        /**
+         * Renvoie l'épisode quand il change sans que l'iframe recharge. Au chargement, la page
+         * peut vider puis reconstruire la liste (le lecteur reçoit alors null), et elle ne
+         * recharge pas l'iframe quand la vidéo reste la même. Le sélecteur change sans `change`.
+         */
+        function pushIfChanged() {
+            if (currentId() !== lastSentId) push(false);
         }
 
         // Le lecteur demande l'épisode quand son script démarre, ou le suivant en fin d'épisode.
@@ -90,6 +106,7 @@ const AnimeSamaBridge = (() => {
         // démarre après celui du lecteur. `load` ne remonte pas : écouté en phase de capture.
         document.addEventListener('load', (event) => { if (event.target === player()) push(); }, true);
         document.addEventListener('change', (event) => { if (event.target?.id === 'selectEpisodes') push(); }, true);
+        setInterval(pushIfChanged, WATCH_MS);
         push();
     }
 

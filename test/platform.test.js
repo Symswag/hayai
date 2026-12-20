@@ -75,3 +75,80 @@ test('anime-sama episode IDs keep the work, season and language', () => {
     assert.equal(AnimeSamaBridge.episodeId('/catalogue/firefly-wedding/saison1/vostfr/', ''), null);
     assert.equal(AnimeSamaBridge.episodeId('/planning/', 'Episode 1'), null);
 });
+
+/** Page anime-sama factice : liste d'épisodes, iframe du lecteur, minuteries pilotées par le test. */
+function fakeAnimeSamaPage() {
+    const sent = [];
+    const listeners = {};
+    const intervals = [];
+    const frameWindow = { postMessage: (data, origin) => sent.push({ data, origin }) };
+    const select = { options: [], selectedIndex: -1 };
+    const frame = { src: 'https://ansembed.net/embed-1.html', contentWindow: frameWindow };
+    const nextButton = {
+        disabled: false,
+        classList: { contains: () => false },
+        click() { select.selectedIndex += 1; }
+    };
+    const window = {
+        addEventListener: (type, fn) => { listeners[type] = fn; }
+    };
+    window.top = window;
+    const document = {
+        getElementById: (id) => ({ selectEpisodes: select, playerDF: frame, nextEpisode: nextButton })[id] || null,
+        addEventListener: () => {}
+    };
+    const page = loadScripts(
+        ['src/shared/constants.js', 'src/content/bridges/anime-sama.js'],
+        ['CR'],
+        {
+            URL,
+            window,
+            document,
+            location: { pathname: '/catalogue/firefly-wedding/saison1/vostfr/' },
+            setInterval: (fn) => intervals.push(fn)
+        }
+    );
+    return {
+        sent,
+        select,
+        fill(count, index) {
+            select.options = Array.from({ length: count }, (_, i) => ({ textContent: `Episode ${i + 1}` }));
+            select.selectedIndex = index;
+        },
+        tick: () => intervals.forEach((fn) => fn()),
+        fromPlayer: (type) => listeners.message({ source: frameWindow, origin: 'https://ansembed.net', data: { type } }),
+        CR: page.CR
+    };
+}
+
+test('the anime-sama bridge resends the episode once the list is ready, without an iframe reload', () => {
+    const page = fakeAnimeSamaPage();
+    page.fromPlayer(page.CR.ANIME_SAMA.HELLO);
+    assert.equal(page.sent.at(-1).data.episodeId, null);
+
+    // La page reconstruit la liste et garde la même vidéo : l'iframe ne recharge pas.
+    page.fill(12, 0);
+    page.tick();
+    assert.equal(page.sent.at(-1).data.episodeId, 'as:firefly-wedding/saison1/vostfr/1');
+
+    const count = page.sent.length;
+    page.tick();
+    assert.equal(page.sent.length, count, 'nothing is resent while the episode stays the same');
+});
+
+test('the anime-sama bridge autoplays only in the reloaded frame after an automatic next', () => {
+    const page = fakeAnimeSamaPage();
+    page.fill(12, 0);
+    page.fromPlayer(page.CR.ANIME_SAMA.NEXT);
+    assert.equal(page.select.selectedIndex, 1);
+
+    // L'ancienne iframe est encore là quelques instants : pas de lecture auto pour elle.
+    page.tick();
+    assert.deepEqual({ ...page.sent.at(-1).data }, {
+        type: page.CR.ANIME_SAMA.EPISODE, episodeId: 'as:firefly-wedding/saison1/vostfr/2', autoplay: false
+    });
+
+    // La nouvelle iframe demande l'épisode : elle le lance.
+    page.fromPlayer(page.CR.ANIME_SAMA.HELLO);
+    assert.equal(page.sent.at(-1).data.autoplay, true);
+});

@@ -44,6 +44,14 @@ test('computeSkipTarget stops before the end of the video', () => {
     assert.equal(SegmentLogic.computeSkipTarget(active, 1300, NaN), null);
 });
 
+test('isAtStalledEnd spots playback stuck just before the announced duration', () => {
+    assert.equal(SegmentLogic.isAtStalledEnd(1421.351806, 1421.503411), true);
+    assert.equal(SegmentLogic.isAtStalledEnd(1421.5, 1421.5), true);
+    assert.equal(SegmentLogic.isAtStalledEnd(1415.76, 1421.42), false);
+    assert.equal(SegmentLogic.isAtStalledEnd(10, NaN), false);
+    assert.equal(SegmentLogic.isAtStalledEnd(0, Infinity), false);
+});
+
 test('findUpcoming returns the segment starting within the lead time', () => {
     const active = SegmentLogic.activeSegments({ intro: { start: 60, end: 150 } }, ALL);
     assert.equal(SegmentLogic.findUpcoming(active, 56, 3), null);

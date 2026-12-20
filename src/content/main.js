@@ -12,6 +12,10 @@
 
     const boundVideos = new WeakSet();
     const frameLoopVideos = new WeakSet();
+    /** Vidéos dont la fin a déjà été traitée (`ended` ou blocage en fin de flux). */
+    const finishedVideos = new WeakSet();
+    /** Durée sans progression, en fin de vidéo, au bout de laquelle l'épisode est tenu pour fini. */
+    const STALL_END_MS = 1500;
 
     // ------------------------------------------------------------------
     // Moteur de skip
@@ -37,8 +41,25 @@
 
     /** Fin de l'épisode : passage au suivant, sur les plateformes qui le permettent. */
     function onEnded(video) {
+        if (finishedVideos.has(video)) return;
+        finishedVideos.add(video);
         if (video !== Player.video || !Session.isEnabled()) return;
         if (Settings.get('autoNextEpisode') && Platform.current.nextEpisode) Platform.current.nextEpisode();
+    }
+
+    /** La vidéo attend des données tout près de sa fin : si elle n'avance plus, c'est la fin. */
+    function watchStalledEnd(video) {
+        const time = video.currentTime;
+        if (video.ended || !SegmentLogic.isAtStalledEnd(time, video.duration)) return;
+        setTimeout(() => {
+            if (video.ended || video.paused || video.currentTime !== time) return;
+            if (SegmentLogic.isAtStalledEnd(video.currentTime, video.duration)) onEnded(video);
+        }, STALL_END_MS);
+    }
+
+    /** Retour en arrière après la fin (revoir, déplacement) : la prochaine fin comptera. */
+    function rearmEnd(video) {
+        if (!SegmentLogic.isAtStalledEnd(video.currentTime, video.duration)) finishedVideos.delete(video);
     }
 
     function redrawHighlights() {
@@ -73,6 +94,8 @@
         if (!video.paused) startFrameLoop(video);
         video.addEventListener('pause', () => Countdown.hide());
         video.addEventListener('ended', () => onEnded(video));
+        ['waiting', 'stalled'].forEach((name) => video.addEventListener(name, () => watchStalledEnd(video)));
+        ['seeked', 'playing'].forEach((name) => video.addEventListener(name, () => rearmEnd(video)));
         ['loadedmetadata', 'durationchange'].forEach((name) => video.addEventListener(name, redrawHighlights));
         if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) onPlaybackTick();
     }

@@ -71,7 +71,8 @@ const AnimeSamaPlatform = (() => {
                 if (event.data?.type !== CR.ANIME_SAMA.EPISODE) return;
                 const id = event.data.episodeId;
                 episode = typeof id === 'string' && VALID_ID.test(id) ? id : null;
-                answered = true;
+                // Une réponse vide (liste d'épisodes pas encore prête) ne compte pas : on redemande.
+                if (episode) answered = true;
                 if (episode && event.data.autoplay === true) autoplay();
             });
             let tries = 0;

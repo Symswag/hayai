@@ -11,6 +11,19 @@ const SegmentLogic = {
     /** Pas de skip dans les dernières secondes (laisse l'écran de fin natif). */
     NO_SKIP_ZONE: 3,
 
+    /** Écart maximal (s) avec la durée pour tenir une lecture bloquée pour terminée. */
+    STALL_END_TOLERANCE: 1,
+
+    /**
+     * Lecture arrêtée juste avant la durée annoncée. Certains flux HLS (Vidmoly)
+     * annoncent une durée un peu plus longue que les données : la vidéo reste
+     * alors en attente à quelques centièmes de la fin, sans jamais émettre `ended`.
+     */
+    isAtStalledEnd(currentTime, duration) {
+        return Number.isFinite(currentTime) && Number.isFinite(duration) && duration > 0
+            && duration - currentTime <= SegmentLogic.STALL_END_TOLERANCE;
+    },
+
     isValid(segment) {
         return Boolean(segment)
             && Number.isFinite(segment.start)
