@@ -110,11 +110,12 @@ const Menu = (() => {
         panel.addEventListener('focusin', cancelAutoClose);
 
         refs.close.addEventListener('click', () => Menu.close());
+        refs.type.addEventListener('change', fillDefaultEnd);
         refs.startNow.addEventListener('click', () => {
             const video = Player.video;
             if (!video) return;
             refs.start.value = Time.format(video.currentTime);
-            refs.end.value = Time.format(SegmentLogic.defaultEnd(video.currentTime, video.duration));
+            fillDefaultEnd();
         });
         refs.startZero.addEventListener('click', () => { refs.start.value = Time.format(0); });
         refs.endNow.addEventListener('click', () => {
@@ -172,12 +173,20 @@ const Menu = (() => {
     // ------------------------------------------------------------------
     // Formulaire
     // ------------------------------------------------------------------
+    /** Fin par défaut selon le type choisi et le début saisi (vide si incalculable). */
+    function fillDefaultEnd() {
+        const end = SegmentLogic.defaultEnd(
+            refs.type.value, Time.parse(refs.start.value), Player.video?.duration
+        );
+        refs.end.value = Number.isFinite(end) ? Time.format(end) : '';
+    }
+
     function prefill(type) {
         const video = Player.video;
         if (!video) return;
         refs.type.value = type;
         refs.start.value = Time.format(video.currentTime);
-        refs.end.value = Time.format(SegmentLogic.defaultEnd(video.currentTime, video.duration));
+        fillDefaultEnd();
         autoFillExpiresAt = Date.now() + AUTOFILL_MEMORY_MS;
     }
 
@@ -258,20 +267,20 @@ const Menu = (() => {
         },
 
         /**
-         * Ajoute directement un segment à partir du temps courant, jusqu'à `end`
-         * (par défaut : durée standard).
+         * Ajoute directement un segment à partir du temps courant, avec la fin par
+         * défaut de son type.
          * Le menu s'ouvre pour montrer le résultat, puis se referme seul après le délai
          * réglé, sauf s'il était déjà ouvert ou si la souris passe dessus. À cette
          * fermeture automatique, la lecture reprend si l'épisode est en pause (réglable).
          */
-        quickAdd(type, end) {
+        quickAdd(type) {
             const video = Player.video;
             if (!panel || !video) return;
             const wasOpen = Menu.isOpen() && !autoCloseTimer;
             panel.classList.add('cr-open');
             if (!wasOpen && !panel.matches(':hover')) scheduleAutoClose();
             const start = video.currentTime;
-            saveSegment(type, start, end ?? SegmentLogic.defaultEnd(start, video.duration));
+            saveSegment(type, start, SegmentLogic.defaultEnd(type, start, video.duration));
         },
 
         /** Oublie le pré-remplissage (changement d'épisode). */

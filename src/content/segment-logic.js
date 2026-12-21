@@ -75,24 +75,23 @@ const SegmentLogic = {
     },
 
     /**
-     * Segment créé par le raccourci "ajout intelligent" : { type, start, end }.
-     * Après le début d'un outro déjà enregistré, c'est une preview, où que l'on soit
-     * dans la seconde moitié. Une preview va toujours jusqu'à la fin de l'épisode.
+     * Type utilisé par le raccourci "ajout intelligent". Après le début d'un outro
+     * déjà enregistré, c'est une preview, où que l'on soit dans la seconde moitié.
      */
-    smartSegment(segments, currentTime, duration) {
+    guessQuickAddType(segments, currentTime, duration) {
         const { outro } = segments;
         const isAfterOutro = SegmentLogic.isValid(outro) && currentTime > outro.start;
-        let type = 'outro';
-        if (currentTime < duration / 2) type = 'intro';
-        else if (isAfterOutro || currentTime / duration > 0.95) type = 'preview';
-
-        const end = type === 'preview' ? duration : SegmentLogic.defaultEnd(currentTime, duration);
-        return { type, start: currentTime, end };
+        if (currentTime < duration / 2) return 'intro';
+        return isAfterOutro || currentTime / duration > 0.95 ? 'preview' : 'outro';
     },
 
-    /** Fin proposée pour un segment commençant à `start`. */
-    defaultEnd(start, duration) {
+    /**
+     * Fin proposée pour un segment commençant à `start` : la fin de l'épisode pour
+     * une preview, la durée standard pour les autres types.
+     */
+    defaultEnd(type, start, duration) {
         const end = start + CR.DEFAULT_SEGMENT_LENGTH;
-        return Number.isFinite(duration) && duration > 0 ? Math.min(end, duration) : end;
+        if (!Number.isFinite(duration) || duration <= 0) return end;
+        return type === 'preview' ? duration : Math.min(end, duration);
     }
 };

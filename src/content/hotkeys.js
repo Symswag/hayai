@@ -18,8 +18,7 @@ const Hotkeys = (() => {
                 const video = Player.video;
                 if (!Number.isFinite(video.duration) || video.duration <= 0) return;
                 const segments = SegmentStore.get(Session.episodeId);
-                const { type, end } = SegmentLogic.smartSegment(segments, video.currentTime, video.duration);
-                Menu.quickAdd(type, end);
+                Menu.quickAdd(SegmentLogic.guessQuickAddType(segments, video.currentTime, video.duration));
             }
         }
     };

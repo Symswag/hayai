@@ -66,26 +66,31 @@ test('guessType follows the position in the episode', () => {
     assert.equal(SegmentLogic.guessType(1350, 1400), 'preview');
 });
 
-test('smartSegment follows the position in the episode', () => {
-    const smart = (time, segments = {}) => ({ ...SegmentLogic.smartSegment(segments, time, 1400) });
-    assert.deepEqual(smart(100), { type: 'intro', start: 100, end: 190 });
-    assert.deepEqual(smart(800), { type: 'outro', start: 800, end: 890 });
-    assert.deepEqual(smart(1350), { type: 'preview', start: 1350, end: 1400 });
+test('guessQuickAddType follows the position in the episode', () => {
+    assert.equal(SegmentLogic.guessQuickAddType({}, 100, 1400), 'intro');
+    assert.equal(SegmentLogic.guessQuickAddType({}, 800, 1400), 'outro');
+    assert.equal(SegmentLogic.guessQuickAddType({}, 1350, 1400), 'preview');
 });
 
-test('smartSegment adds a preview up to the end once an outro is saved', () => {
+test('guessQuickAddType picks a preview once an outro is saved', () => {
     const segments = { outro: { start: 1100, end: 1190 } };
-    const smart = (time) => ({ ...SegmentLogic.smartSegment(segments, time, 1400) });
-    assert.deepEqual(smart(1190), { type: 'preview', start: 1190, end: 1400 });
+    const guess = (time) => SegmentLogic.guessQuickAddType(segments, time, 1400);
+    assert.equal(guess(1190), 'preview');
     // L'outro réel peut être plus court que les 90 s enregistrées.
-    assert.deepEqual(smart(1180), { type: 'preview', start: 1180, end: 1400 });
+    assert.equal(guess(1180), 'preview');
     // Avant l'outro : on le corrige ; en première moitié : toujours l'intro.
-    assert.equal(smart(1090).type, 'outro');
-    assert.equal(smart(100).type, 'intro');
+    assert.equal(guess(1090), 'outro');
+    assert.equal(guess(100), 'intro');
 });
 
-test('defaultEnd is capped by the duration', () => {
-    assert.equal(SegmentLogic.defaultEnd(100, 1400), 190);
-    assert.equal(SegmentLogic.defaultEnd(1350, 1400), 1400);
-    assert.equal(SegmentLogic.defaultEnd(100, NaN), 190);
+test('defaultEnd is the standard length, capped by the duration', () => {
+    assert.equal(SegmentLogic.defaultEnd('intro', 100, 1400), 190);
+    assert.equal(SegmentLogic.defaultEnd('outro', 1350, 1400), 1400);
+    assert.equal(SegmentLogic.defaultEnd('intro', 100, NaN), 190);
+});
+
+test('defaultEnd of a preview is the end of the episode', () => {
+    assert.equal(SegmentLogic.defaultEnd('preview', 1100, 1400), 1400);
+    assert.equal(SegmentLogic.defaultEnd('preview', NaN, 1400), 1400);
+    assert.equal(SegmentLogic.defaultEnd('preview', 1100, NaN), 1190);
 });
