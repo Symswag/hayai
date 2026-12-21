@@ -258,19 +258,20 @@ const Menu = (() => {
         },
 
         /**
-         * Ajoute directement un segment de durée par défaut à partir du temps courant.
+         * Ajoute directement un segment à partir du temps courant, jusqu'à `end`
+         * (par défaut : durée standard).
          * Le menu s'ouvre pour montrer le résultat, puis se referme seul après le délai
          * réglé, sauf s'il était déjà ouvert ou si la souris passe dessus. À cette
          * fermeture automatique, la lecture reprend si l'épisode est en pause (réglable).
          */
-        quickAdd(type) {
+        quickAdd(type, end) {
             const video = Player.video;
             if (!panel || !video) return;
             const wasOpen = Menu.isOpen() && !autoCloseTimer;
             panel.classList.add('cr-open');
             if (!wasOpen && !panel.matches(':hover')) scheduleAutoClose();
             const start = video.currentTime;
-            saveSegment(type, start, SegmentLogic.defaultEnd(start, video.duration));
+            saveSegment(type, start, end ?? SegmentLogic.defaultEnd(start, video.duration));
         },
 
         /** Oublie le pré-remplissage (changement d'épisode). */

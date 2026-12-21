@@ -59,14 +59,29 @@ test('findUpcoming returns the segment starting within the lead time', () => {
     assert.equal(SegmentLogic.findUpcoming(active, 60, 3), null);
 });
 
-test('guessType and guessQuickAddType follow the position in the episode', () => {
+test('guessType follows the position in the episode', () => {
     assert.equal(SegmentLogic.guessType(30, 1400), 'intro');
     assert.equal(SegmentLogic.guessType(90, 1400), 'recap');
     assert.equal(SegmentLogic.guessType(1200, 1400), 'outro');
     assert.equal(SegmentLogic.guessType(1350, 1400), 'preview');
-    assert.equal(SegmentLogic.guessQuickAddType(100, 1400), 'intro');
-    assert.equal(SegmentLogic.guessQuickAddType(800, 1400), 'outro');
-    assert.equal(SegmentLogic.guessQuickAddType(1350, 1400), 'preview');
+});
+
+test('smartSegment follows the position in the episode', () => {
+    const smart = (time, segments = {}) => ({ ...SegmentLogic.smartSegment(segments, time, 1400) });
+    assert.deepEqual(smart(100), { type: 'intro', start: 100, end: 190 });
+    assert.deepEqual(smart(800), { type: 'outro', start: 800, end: 890 });
+    assert.deepEqual(smart(1350), { type: 'preview', start: 1350, end: 1400 });
+});
+
+test('smartSegment adds a preview up to the end once an outro is saved', () => {
+    const segments = { outro: { start: 1100, end: 1190 } };
+    const smart = (time) => ({ ...SegmentLogic.smartSegment(segments, time, 1400) });
+    assert.deepEqual(smart(1190), { type: 'preview', start: 1190, end: 1400 });
+    // L'outro réel peut être plus court que les 90 s enregistrées.
+    assert.deepEqual(smart(1180), { type: 'preview', start: 1180, end: 1400 });
+    // Avant l'outro : on le corrige ; en première moitié : toujours l'intro.
+    assert.equal(smart(1090).type, 'outro');
+    assert.equal(smart(100).type, 'intro');
 });
 
 test('defaultEnd is capped by the duration', () => {
