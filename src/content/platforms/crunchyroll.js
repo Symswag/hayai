@@ -53,21 +53,11 @@ const CrunchyrollPlatform = (() => {
         },
 
         /**
-         * Saute à `target` en passant par la barre de progression, pour que le
-         * lecteur mette son propre état à jour. Retourne false sans barre.
+         * Toujours un simple currentTime : le lecteur suit la position de la vidéo, et sa
+         * barre de progression ignore les événements de souris simulés.
          */
-        seek(video, target) {
-            const slider = timeline();
-            if (!slider) return false;
-            // Un <input type="range"> arrondit sa valeur à son pas (1 par défaut) :
-            // on l'ouvre pour garder la précision au centième.
-            if (slider.step !== 'any') slider.step = 'any';
-            slider.value = target;
-            slider.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-            slider.dispatchEvent(new Event('input', { bubbles: true }));
-            slider.dispatchEvent(new Event('change', { bubbles: true }));
-            slider.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
-            return true;
+        seek() {
+            return false;
         },
 
         fullscreenButton() {
