@@ -110,7 +110,8 @@ test/            Node built-in test runner; load-scripts.js loads the classic sc
 - **Hotkeys:**
   - active only on `/watch/` pages that have a video;
   - Ctrl, Alt and Meta combinations are ignored;
-  - typing in inputs is ignored.
+  - typing in inputs is ignored; a focused button or checkbox only keeps Space and Enter;
+  - the menu gives the focus back to the element that had it (`releaseFocus` in `menu.js`) after a mouse click and on close. Text fields and keyboard navigation (`:focus-visible`) keep it.
 
 ## Checks
 

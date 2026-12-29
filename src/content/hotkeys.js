@@ -23,8 +23,17 @@ const Hotkeys = (() => {
         }
     };
 
-    function isEditable(target) {
+    /** Champs INPUT qui s'activent (Espace/Entrée) au lieu de recevoir du texte. */
+    const ACTIVATABLE_INPUTS = ['checkbox', 'radio', 'button', 'submit', 'reset'];
+
+    /** Bouton ou case à cocher. */
+    function isActivatable(target) {
         return target instanceof HTMLElement
+            && (target.tagName === 'BUTTON' || (target.tagName === 'INPUT' && ACTIVATABLE_INPUTS.includes(target.type)));
+    }
+
+    function isEditable(target) {
+        return target instanceof HTMLElement && !isActivatable(target)
             && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
     }
 
@@ -93,8 +102,8 @@ const Hotkeys = (() => {
             if (target instanceof Element && target.closest('.cr-panel')) event.stopImmediatePropagation();
             return;
         }
-        // Un bouton focalisé gère lui-même Espace/Entrée.
-        if (target instanceof HTMLElement && target.tagName === 'BUTTON') return;
+        // Un bouton focalisé gère lui-même Espace/Entrée ; les autres touches restent des raccourcis.
+        if (isActivatable(target) && ['Space', 'Enter', 'NumpadEnter'].includes(event.code)) return;
 
         const action = resolve(event.code);
         if (!action) return;

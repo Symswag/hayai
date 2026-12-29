@@ -72,6 +72,8 @@ const Menu = (() => {
     let autoFillExpiresAt = 0;
     let statusTimer = null;
     let autoCloseTimer = null;
+    /** Élément focalisé avant l'entrée dans le menu (en général le lecteur), ou null. */
+    let previousFocus = null;
 
     const typeLabel = (type) => I18n.t(`type_${type}`);
 
@@ -109,6 +111,19 @@ const Menu = (() => {
         panel.addEventListener('mouseenter', cancelAutoClose);
         panel.addEventListener('focusin', cancelAutoClose);
 
+        // Un clic dans le menu ne doit pas garder le focus : les raccourcis ne marcheraient plus.
+        panel.addEventListener('focusin', (event) => {
+            if (!panel.contains(event.relatedTarget)) previousFocus = event.relatedTarget;
+        });
+        panel.addEventListener('click', (event) => {
+            if (event.target !== refs.type) releasePointerFocus();
+        });
+        // Liste des types : Chrome la dit :focus-visible même après un clic, on suit donc la souris.
+        let typePickedByPointer = false;
+        refs.type.addEventListener('pointerdown', () => { typePickedByPointer = true; });
+        refs.type.addEventListener('blur', () => { typePickedByPointer = false; });
+        refs.type.addEventListener('change', () => { if (typePickedByPointer) releaseFocus(); });
+
         refs.close.addEventListener('click', () => Menu.close());
         refs.type.addEventListener('change', fillDefaultEnd);
         refs.startNow.addEventListener('click', () => {
@@ -140,6 +155,27 @@ const Menu = (() => {
         refs.types.querySelectorAll('input').forEach((input) => {
             input.checked = skipTypes[input.value];
         });
+    }
+
+    // ------------------------------------------------------------------
+    // Focus
+    // ------------------------------------------------------------------
+    /** Rend le focus à l'élément qui l'avait avant le menu. Sans effet s'il est déjà ailleurs. */
+    function releaseFocus() {
+        const active = document.activeElement;
+        // `body` : l'élément focalisé vient d'être retiré (suppression d'un segment).
+        if (active && active !== document.body && !panel.contains(active)) return;
+        const target = previousFocus;
+        previousFocus = null;
+        if (panel.contains(active)) active.blur();
+        if (target?.isConnected) target.focus({ preventScroll: true });
+    }
+
+    /** Après un clic : garde le focus d'un champ de texte et celui de la navigation au clavier. */
+    function releasePointerFocus() {
+        const active = document.activeElement;
+        if (panel.contains(active) && active.matches(':focus-visible')) return;
+        releaseFocus();
     }
 
     // ------------------------------------------------------------------
@@ -258,7 +294,9 @@ const Menu = (() => {
 
         close() {
             cancelAutoClose();
-            panel?.classList.remove('cr-open');
+            if (!panel) return;
+            releaseFocus();
+            panel.classList.remove('cr-open');
         },
 
         toggle() {
